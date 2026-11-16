@@ -1,5 +1,4 @@
-﻿using System.Runtime.CompilerServices;
-using GodotGadgets.InputProcessing;
+﻿using GodotGadgets.InputProcessing;
 
 namespace SnekSweeper.CustomResources;
 
@@ -18,6 +17,5 @@ public partial class GamepadGlyphCatalog : Resource
         GamepadBrand.Xbox => Xbox,
         GamepadBrand.PlayStation => PlayStation,
         GamepadBrand.Nintendo => Nintendo,
-        _ => throw new SwitchExpressionException(),
     };
 }
