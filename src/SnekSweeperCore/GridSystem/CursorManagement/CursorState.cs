@@ -1,15 +1,13 @@
-﻿using System.Runtime.CompilerServices;
+﻿namespace SnekSweeperCore.GridSystem.CursorManagement;
 
-namespace SnekSweeperCore.GridSystem.CursorManagement;
-
-public abstract record CursorState
+public closed record CursorState
 {
     public sealed record Free(GridIndex Index) : CursorState;
     public sealed record Locked(GridIndex Index) : CursorState;
     public sealed record Hidden : CursorState;
 }
 
-public abstract record CursorPolicy
+public closed record CursorPolicy
 {
     public sealed record FollowPointer : CursorPolicy;
     public sealed record LockedTo(GridIndex Index) : CursorPolicy;
@@ -26,9 +24,7 @@ public static class CursorStateExtensions
             {
                 PointerTarget.OnGrid onGrid => new CursorState.Free(onGrid.Index),
                 PointerTarget.OffGrid => new CursorState.Hidden(),
-                _ => throw new SwitchExpressionException(),
             },
-            _ => throw new SwitchExpressionException(),
         };
     }
 }

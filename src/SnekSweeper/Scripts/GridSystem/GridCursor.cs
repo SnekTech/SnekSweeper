@@ -1,5 +1,4 @@
-﻿using System.Runtime.CompilerServices;
-using SnekSweeperCore.GridSystem;
+﻿using SnekSweeperCore.GridSystem;
 using SnekSweeperCore.GridSystem.CursorManagement;
 
 namespace SnekSweeper.GridSystem;
@@ -35,26 +34,30 @@ public partial class GridCursor : Sprite2D, IGridCursor
 
     void ApplyState(CursorState next)
     {
-        switch (next)
+        Action applyFn = next switch
         {
-            case CursorState.Free free:
-                Show();
-                Position = free.Index.ToPosition();
-                SelfModulate = OriginalColor;
-                break;
+            CursorState.Free free => () => ApplyFree(free),
+            CursorState.Locked locked => () => ApplyLocked(locked),
+            CursorState.Hidden => ApplyHidden,
+        };
 
-            case CursorState.Locked locked:
-                Show();
-                Position = locked.Index.ToPosition();
-                SelfModulate = LockedColor;
-                break;
+        applyFn();
+        return;
 
-            case CursorState.Hidden:
-                Hide();
-                break;
-
-            default:
-                throw new SwitchExpressionException();
+        void ApplyFree(CursorState.Free free)
+        {
+            Show();
+            Position = free.Index.ToPosition();
+            SelfModulate = OriginalColor;
         }
+
+        void ApplyLocked(CursorState.Locked locked)
+        {
+            Show();
+            Position = locked.Index.ToPosition();
+            SelfModulate = LockedColor;
+        }
+
+        void ApplyHidden() => Hide();
     }
 }

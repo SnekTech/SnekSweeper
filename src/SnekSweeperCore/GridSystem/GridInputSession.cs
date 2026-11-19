@@ -13,7 +13,7 @@ public enum GridButton
 /// case 嵌在类型里，避免 <c>OnGrid</c> / <c>OffGrid</c> 这类很泛的名字污染 namespace
 /// （与 <c>GridState.Input.Xxx</c> 同风格）。
 /// </summary>
-public abstract record PointerTarget
+public closed record PointerTarget
 {
     public sealed record OnGrid(GridIndex Index) : PointerTarget;
 
