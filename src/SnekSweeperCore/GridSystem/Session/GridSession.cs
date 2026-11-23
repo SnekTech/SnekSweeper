@@ -199,7 +199,7 @@ public static class GridSessionCursorExtensions
         {
             GridSession.AwaitingFirstReveal { RequiredFirstIndex: { } lockedIndex } =>
                 new CursorPolicy.LockedTo(lockedIndex),
-            _ => new CursorPolicy.FollowPointer(),
+            _ => new CursorPolicy.Free(),
         };
     }
 }

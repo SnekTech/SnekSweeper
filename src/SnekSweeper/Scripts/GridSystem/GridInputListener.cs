@@ -1,6 +1,7 @@
 ﻿using SnekSweeper.CellSystem;
 using SnekSweeper.Constants;
 using SnekSweeperCore.GridSystem;
+using SnekSweeperCore.GridSystem.CursorManagement;
 
 namespace SnekSweeper.GridSystem;
 
@@ -9,7 +10,7 @@ public partial class GridInputListener : Node2D
     public event Action<GridInput>? GridInputEmitted;
 
     /// <summary>落点变了（换格 / 离开网格）；表现层据此移动悬停光标。</summary>
-    public event Action<PointerTarget>? TargetChanged;
+    public event Action<CursorLocation>? CursorLocationChanged;
 
     GridSize _gridSize;
     GridInputSession _session = GridInputSession.Initial;
@@ -31,8 +32,8 @@ public partial class GridInputListener : Node2D
         if (Translate(mouseEvent) is not { } outcome) return;
 
         // 会话是唯一真相源: 悬停光标与意图都从它派生
-        if (outcome.Session.Target != _session.Target)
-            TargetChanged?.Invoke(outcome.Session.Target);
+        if (outcome.Session.Location != _session.Location)
+            CursorLocationChanged?.Invoke(outcome.Session.Location);
 
         _session = outcome.Session;
 
@@ -60,16 +61,16 @@ public partial class GridInputListener : Node2D
     }
 
     /// <summary>
-    /// 屏幕坐标 → 落点；落在网格外是 <see cref="PointerTarget.OffGrid"/> ——
+    /// 屏幕坐标 → 落点；落在网格外是 <see cref="CursorLocation.OffGrid"/> ——
     /// "没有指向任何格子"是一种状态，不是错误值。
     /// </summary>
-    PointerTarget GetTarget()
+    CursorLocation GetTarget()
     {
         var localMousePosition = GetLocalMousePosition();
         var i = Mathf.FloorToInt(localMousePosition.Y / HumbleCell.CellSizeInPixels);
         var j = Mathf.FloorToInt(localMousePosition.X / HumbleCell.CellSizeInPixels);
         var gridIndex = new GridIndex(i, j);
-        return gridIndex.IsWithin(_gridSize) ? new PointerTarget.OnGrid(gridIndex) : new PointerTarget.OffGrid();
+        return gridIndex.IsWithin(_gridSize) ? new CursorLocation.OnGrid(gridIndex) : new CursorLocation.OffGrid();
     }
 
     void EmitGridInput(GridInput gridInput) => GridInputEmitted?.Invoke(gridInput);

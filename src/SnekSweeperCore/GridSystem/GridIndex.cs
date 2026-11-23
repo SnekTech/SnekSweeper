@@ -17,6 +17,22 @@ public static class GridIndexExtensions
             return i >= 0 && i < rows && j >= 0 && j < columns;
         }
 
+        /// <summary>相对移动一步的算术，越界与否由调用方决定（相对定位用 <see cref="ClampedTo"/> 钳制）。</summary>
+        public GridIndex MovedBy((int deltaI, int deltaJ) delta)
+        {
+            var (i, j) = gridIndex;
+            var (deltaI, deltaJ) = delta;
+            return new GridIndex(i + deltaI, j + deltaJ);
+        }
+
+        /// <summary>钳到网格内。相对定位撞墙时停在边缘格，不是错误。</summary>
+        public GridIndex ClampedTo(GridSize size)
+        {
+            var (i, j) = gridIndex;
+            var (rows, columns) = size;
+            return new GridIndex(Math.Clamp(i, 0, rows - 1), Math.Clamp(j, 0, columns - 1));
+        }
+
         public IEnumerable<GridIndex> GetNeighborIndicesWithin(GridSize gridSize) => NeighborOffsets.Select(offset =>
         {
             var (i, j) = gridIndex;

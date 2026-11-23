@@ -9,22 +9,22 @@ public class CursorStateSpecs
     static readonly GridIndex Cell1 = new(1, 1);
     static readonly GridIndex Cell2 = new(2, 2);
 
-    static readonly PointerTarget OnCell1 = new PointerTarget.OnGrid(Cell1);
-    static readonly PointerTarget OnCell2 = new PointerTarget.OnGrid(Cell2);
-    static readonly PointerTarget Outside = new PointerTarget.OffGrid();
+    static readonly CursorLocation OnCell1 = new CursorLocation.OnGrid(Cell1);
+    static readonly CursorLocation OnCell2 = new CursorLocation.OnGrid(Cell2);
+    static readonly CursorLocation Outside = new CursorLocation.OffGrid();
 
     [Test]
-    public void follow_pointer_shows_at_the_pointer_cell()
+    public void free_policy_shows_at_the_given_cell()
     {
-        var state = CursorState.From(new CursorPolicy.FollowPointer(), OnCell1);
+        var state = CursorState.From(new CursorPolicy.Free(), OnCell1);
 
         state.Should().Be(new CursorState.Free(Cell1));
     }
 
     [Test]
-    public void follow_pointer_hides_when_pointer_is_off_grid()
+    public void free_policy_hides_when_the_cursor_is_off_grid()
     {
-        var state = CursorState.From(new CursorPolicy.FollowPointer(), Outside);
+        var state = CursorState.From(new CursorPolicy.Free(), Outside);
 
         state.Should().Be(new CursorState.Hidden());
     }

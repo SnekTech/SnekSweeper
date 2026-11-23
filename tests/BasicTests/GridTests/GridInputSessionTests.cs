@@ -1,5 +1,6 @@
 using AwesomeAssertions;
 using SnekSweeperCore.GridSystem;
+using SnekSweeperCore.GridSystem.CursorManagement;
 
 namespace BasicTests.GridTests;
 
@@ -12,9 +13,9 @@ public class GridInputSessionTests
     static readonly GridIndex Cell1 = new(1, 1);
     static readonly GridIndex Cell2 = new(2, 2);
 
-    static readonly PointerTarget OnCell1 = new PointerTarget.OnGrid(Cell1);
-    static readonly PointerTarget OnCell2 = new PointerTarget.OnGrid(Cell2);
-    static readonly PointerTarget Outside = new PointerTarget.OffGrid();
+    static readonly CursorLocation OnCell1 = new CursorLocation.OnGrid(Cell1);
+    static readonly CursorLocation OnCell2 = new CursorLocation.OnGrid(Cell2);
+    static readonly CursorLocation Outside = new CursorLocation.OffGrid();
 
     /// <summary>
     /// 把一串会话步骤跑完：返回最终 session 和这一路上发出的所有意图。
@@ -43,7 +44,7 @@ public class GridInputSessionTests
         var trace = GridInputSession.Initial.Move(OnCell1);
 
         trace.Intent.Should().BeNull();
-        trace.Session.Target.Should().Be(OnCell1);
+        trace.Session.Location.Should().Be(OnCell1);
     }
 
     /// <summary>
@@ -68,7 +69,7 @@ public class GridInputSessionTests
 
         intents.Should().BeEmpty();
         session.PressState.Should().Be(new PressState.Idle());
-        session.Target.Should().Be(OnCell1); // 指针位置照样跟随
+        session.Location.Should().Be(OnCell1); // 指针位置照样跟随
     }
 
     /// <summary>刻意保留的手感：按错了不松手滑到真正想按的格子，松开生效在那一格。</summary>
@@ -81,7 +82,7 @@ public class GridInputSessionTests
             s => s.Release(GridButton.Primary, OnCell2));
 
         intents.Should().Equal(new RevealAt(Cell2));
-        session.Target.Should().Be(OnCell2);
+        session.Location.Should().Be(OnCell2);
     }
 
     [Test]
@@ -125,7 +126,7 @@ public class GridInputSessionTests
 
         intents.Should().BeEmpty();
         session.PressState.Should().BeOfType<PressState.Pressing>();
-        session.Target.Should().Be(OnCell2);
+        session.Location.Should().Be(OnCell2);
         session.PressedPreview.Should().Be(Cell2);
     }
 

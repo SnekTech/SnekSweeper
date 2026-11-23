@@ -72,12 +72,12 @@ public class GridSessionSpecs
 
         var (initSession, _) = GridSessionMachine.Start(grid, new LevelSetup.NewGame(layout, null));
 
-        initSession.CursorPolicy.Should().Be(new CursorPolicy.FollowPointer());
+        initSession.CursorPolicy.Should().Be(new CursorPolicy.Free());
 
         // 点 (0,1)：邻居雷数 1，不会扩散，落在 Running 而不是 Win
         var (running, _) = GridSessionMachine.Update(initSession,
             new GridSession.Event.PlayerInput(new RevealAt(new GridIndex(0, 1))), TimeProvider.System);
-        running.CursorPolicy.Should().Be(new CursorPolicy.FollowPointer());
+        running.CursorPolicy.Should().Be(new CursorPolicy.Free());
     }
 
     [Test]

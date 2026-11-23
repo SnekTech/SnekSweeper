@@ -9,8 +9,8 @@ public partial class GridCursor : Sprite2D, IGridCursor
     static readonly Color OriginalColor = Colors.White;
     static readonly Color LockedColor = Colors.Blue;
 
-    CursorPolicy _policy = new CursorPolicy.FollowPointer();
-    PointerTarget _target = new PointerTarget.OffGrid();
+    CursorPolicy _policy = new CursorPolicy.Free();
+    CursorLocation _cursorLocation = new CursorLocation.OffGrid();
 
     public override void _Ready()
     {
@@ -24,13 +24,13 @@ public partial class GridCursor : Sprite2D, IGridCursor
         Refresh();
     }
 
-    public void ShowAt(PointerTarget target)
+    public void ShowAt(CursorLocation cursorLocation)
     {
-        _target = target;
+        _cursorLocation = cursorLocation;
         Refresh();
     }
 
-    void Refresh() => ApplyState(CursorState.From(_policy, _target));
+    void Refresh() => ApplyState(CursorState.From(_policy, _cursorLocation));
 
     void ApplyState(CursorState next)
     {

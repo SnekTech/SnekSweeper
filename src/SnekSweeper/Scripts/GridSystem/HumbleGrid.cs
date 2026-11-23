@@ -5,6 +5,7 @@ using SnekSweeper.CellSystem;
 using SnekSweeper.CheatCodeSystem;
 using SnekSweeper.Widgets;
 using SnekSweeperCore.GridSystem;
+using SnekSweeperCore.GridSystem.CursorManagement;
 using SnekSweeperCore.SaveLoad;
 using SnekSweeperCore.SkinSystem;
 
@@ -21,12 +22,12 @@ public partial class HumbleGrid : Node2D, IHumbleGrid, ISceneScript
 
     public override void _EnterTree()
     {
-        GridInputListener.TargetChanged += OnTargetChanged;
+        GridInputListener.CursorLocationChanged += OnCursorLocationChanged;
     }
 
     public override void _ExitTree()
     {
-        GridInputListener.TargetChanged -= OnTargetChanged;
+        GridInputListener.CursorLocationChanged -= OnCursorLocationChanged;
     }
 
     public IHumbleCellCollection HumbleCellsContainer => CellsContainer;
@@ -36,7 +37,7 @@ public partial class HumbleGrid : Node2D, IHumbleGrid, ISceneScript
     {
         GridInputListener.Init(gridSize);
         CellsContainer.InstantiateCells(gridSize, skin);
-        GridCursor.ShowAt(new PointerTarget.OffGrid());
+        GridCursor.ShowAt(new CursorLocation.OffGrid());
     }
 
     public void PlayCongratulationEffects() => CellsContainer.PlayShuffleEffect();
@@ -74,5 +75,5 @@ public partial class HumbleGrid : Node2D, IHumbleGrid, ISceneScript
         }
     }
 
-    void OnTargetChanged(PointerTarget target) => Cursor.ShowAt(target);
+    void OnCursorLocationChanged(CursorLocation cursorLocation) => Cursor.ShowAt(cursorLocation);
 }
