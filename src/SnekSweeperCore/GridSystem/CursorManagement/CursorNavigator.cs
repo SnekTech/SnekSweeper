@@ -28,18 +28,19 @@ public closed record RepeatHold
 
 /// <summary>
 /// 归一化后的导航事件。设备差异（DPad / 摇杆轴 / 键盘）在 Godot 适配层被吃掉，
-/// 到这里只剩"方向到场 / 松开 / 走时 / 强制落点"四件事。
+/// 到这里只剩"指向哪 / 回中 / 强制落点"三件事。
+/// <para>
+/// <see cref="PointAt"/> 是<b>幂等</b>的：它描述"轴此刻指向哪"，而不是"方向变了"。
+/// 因此适配层可以每帧无脑发一次 —— 边沿判断、方向比较和重复时钟都在这里，不在设备层。
+/// </para>
 /// </summary>
 public closed record NavigationEvent
 {
-    /// <summary>方向到场（按下或方向改变）：立刻走一步，并登记下次重复时刻。</summary>
-    public sealed record Steer(CursorDirection Direction, double Now) : NavigationEvent;
+    /// <summary>轴 / 方向键此刻指向某方向。同一方向重复发送 = 时间推进（到点才走一步）。</summary>
+    public sealed record PointAt(CursorDirection Direction, double Now) : NavigationEvent;
 
-    /// <summary>方向释放（松开 / 摇杆回中）：停止重复。</summary>
-    public sealed record Release : NavigationEvent;
-
-    /// <summary>时间推进：只在按住且到点时才走一步。</summary>
-    public sealed record Tick(double Now) : NavigationEvent;
+    /// <summary>轴回中 / 松开。之后再指向某方向算一次新输入（立刻走一步并重新计时）。</summary>
+    public sealed record Neutral : NavigationEvent;
 
     /// <summary>把光标强制放到某格（开局 / 换定位来源）。</summary>
     public sealed record PlaceAt(GridIndex Index) : NavigationEvent;
@@ -69,19 +70,22 @@ public static class CursorNavigatorExtensions
                 NavigationEvent.PlaceAt placed =>
                     navigator with { Index = placed.Index, Hold = new RepeatHold.Idle() },
 
-                NavigationEvent.Release =>
+                NavigationEvent.Neutral =>
                     navigator with { Hold = new RepeatHold.Idle() },
 
-                NavigationEvent.Steer steer =>
-                    navigator.MoveOneStep(steer.Direction) with
-                    {
-                        Hold = new RepeatHold.Held(steer.Direction, steer.Now + timing.InitialDelaySeconds),
-                    },
-
-                NavigationEvent.Tick tick =>
-                    navigator.RepeatIfDue(tick.Now, timing),
+                NavigationEvent.PointAt point =>
+                    navigator.Follow(point.Direction, point.Now, timing),
             };
         }
+
+        /// <summary>同一方向按住 → 到点才再走一步；方向变了 → 立刻走一步并重新计时。</summary>
+        CursorNavigator Follow(CursorDirection direction, double now, RepeatTiming timing) =>
+            navigator.Hold is RepeatHold.Held held && held.Direction.Equals(direction)
+                ? navigator.RepeatIfDue(now, timing)
+                : navigator.MoveOneStep(direction) with
+                {
+                    Hold = new RepeatHold.Held(direction, now + timing.InitialDelaySeconds),
+                };
 
         CursorNavigator MoveOneStep(CursorDirection direction) => navigator with
         {
