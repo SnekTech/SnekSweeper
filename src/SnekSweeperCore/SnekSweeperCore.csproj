@@ -21,6 +21,8 @@
     <ItemGroup>
         <ProjectReference Include="..\..\libs\MineSweeperTools\MineSweeperTools.csproj"/>
         <ProjectReference Include="..\SnekGameDevKit\SnekGameDevKit.csproj"/>
+        <ProjectReference Include="..\..\libs\Snek.SourceGen\Snek.SourceGen.csproj"
+                          OutputItemType="Analyzer" ReferenceOutputAssembly="false"/>
     </ItemGroup>
 
     <ItemGroup>

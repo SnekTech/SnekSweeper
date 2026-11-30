@@ -1,21 +1,15 @@
+using Snek.SourceGen;
+
 namespace SnekSweeperCore.GridSystem.CursorManagement;
 
 /// <summary>
-/// 光标移动方向。无载荷的标签集 → <c>union</c>（与 <c>GamepadFaceButton</c> 同风格）。
+/// 光标移动方向。无载荷的标签集 → <see cref="ClosedEnumAttribute"/> 生成 closed hierarchy：
+/// case 类型 <c>CursorDirectionUp</c> 用于 pattern matching（switch 编译期穷尽），
+/// 单例属性 <c>CursorDirection.Up</c> 用于构造（无 <c>new</c> 噪音）。
 /// 绝对定位设备（鼠标）永远用不到它：方向只在"相对移动"这条路径上存在。
 /// </summary>
-public closed record CursorDirection
-{
-    public static CursorDirection Up { get; } = new CursorDirectionUp();
-    public static CursorDirection Down { get; } = new CursorDirectionDown();
-    public static CursorDirection Left { get; } = new CursorDirectionLeft();
-    public static CursorDirection Right { get; } = new CursorDirectionRight();
-}
-
-public sealed record CursorDirectionUp : CursorDirection;
-public sealed record CursorDirectionDown : CursorDirection;
-public sealed record CursorDirectionLeft : CursorDirection;
-public sealed record CursorDirectionRight : CursorDirection;
+[ClosedEnum("Up", "Down", "Left", "Right")]
+public closed partial record CursorDirection;
 
 public static class CursorDirectionExtensions
 {
