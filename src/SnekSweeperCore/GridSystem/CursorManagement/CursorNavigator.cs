@@ -80,12 +80,14 @@ public static class CursorNavigatorExtensions
 
         /// <summary>同一方向按住 → 到点才再走一步；方向变了 → 立刻走一步并重新计时。</summary>
         CursorNavigator Follow(CursorDirection direction, double now, RepeatTiming timing) =>
-            navigator.Hold is RepeatHold.Held held && held.Direction.Equals(direction)
-                ? navigator.RepeatIfDue(now, timing)
-                : navigator.MoveOneStep(direction) with
+            navigator.Hold switch
+            {
+                RepeatHold.Held held when held.Direction == direction => navigator.RepeatIfDue(now, timing),
+                _ => navigator.MoveOneStep(direction) with
                 {
                     Hold = new RepeatHold.Held(direction, now + timing.InitialDelaySeconds),
-                };
+                },
+            };
 
         CursorNavigator MoveOneStep(CursorDirection direction) => navigator with
         {
@@ -94,11 +96,13 @@ public static class CursorNavigatorExtensions
 
         /// <summary>撞墙时继续"按住"但位置不变——松开再按才算新的一次输入。</summary>
         CursorNavigator RepeatIfDue(double now, RepeatTiming timing) =>
-            navigator.Hold is RepeatHold.Held held && now >= held.NextFireAt
-                ? navigator.MoveOneStep(held.Direction) with
+            navigator.Hold switch
+            {
+                RepeatHold.Held held when now >= held.NextFireAt => navigator.MoveOneStep(held.Direction) with
                 {
                     Hold = new RepeatHold.Held(held.Direction, now + timing.IntervalSeconds),
-                }
-                : navigator;
+                },
+                _ => navigator,
+            };
     }
 }
