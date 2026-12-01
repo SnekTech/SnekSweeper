@@ -11,10 +11,11 @@ public static class InputMapInstaller
     const float ButtonDeadzone = 0.5f;
 
     /// <summary>
-    /// 方向轴 action 的死区。刻意设得比适配层滞回的进入阈值（0.5）低：
-    /// 让适配层能看到 0.2~0.5 这段区间，"进入 0.5 / 退出 0.35"的滞回才有意义。
+    /// 方向轴 action 的死区设为 0：死区与滞回<b>只归 <c>CursorFeel</c> 管</b>。
+    /// 这里若再缩放一遍轴值，同一个手感就会被两处参数叠加，
+    /// 域里调的 0.5 和实际感受到的阈值对不上。
     /// </summary>
-    const float AxisDeadzone = 0.2f;
+    const float AxisDeadzone = 0f;
 
     public static void Install()
     {
