@@ -1,5 +1,5 @@
 ﻿using SnekSweeper.CellSystem;
-using SnekSweeper.Constants;
+using SnekSweeper.InputSystem;
 using SnekSweeperCore.GridSystem;
 using SnekSweeperCore.GridSystem.CursorManagement;
 
