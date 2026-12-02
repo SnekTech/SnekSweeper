@@ -41,6 +41,19 @@ public static class GridIndexExtensions
         }).Where(neighborIndex => neighborIndex.IsWithin(gridSize));
     }
 
+    extension(GridSize size)
+    {
+        /// <summary>正中间那格。奇数尺寸落在正中，偶数尺寸落在偏右下的一格。</summary>
+        public GridIndex Center
+        {
+            get
+            {
+                var (rows, columns) = size;
+                return new GridIndex(rows / 2, columns / 2);
+            }
+        }
+    }
+
     static readonly (int offsetI, int offsetJ)[] NeighborOffsets =
     [
         (-1, -1),

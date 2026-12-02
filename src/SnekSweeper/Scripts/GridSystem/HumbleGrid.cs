@@ -1,6 +1,8 @@
 ﻿using System.Runtime.CompilerServices;
 using Chickensoft.AutoInject;
 using Chickensoft.Introspection;
+using GodotGadgets.InputProcessing;
+using SnekSweeper.Autoloads;
 using SnekSweeper.CellSystem;
 using SnekSweeper.CheatCodeSystem;
 using SnekSweeper.Widgets;
@@ -23,11 +25,13 @@ public partial class HumbleGrid : Node2D, IHumbleGrid, ISceneScript
     public override void _EnterTree()
     {
         GridInputListener.CursorLocationChanged += OnCursorLocationChanged;
+        GamepadInputListener.CursorLocationChanged += OnCursorLocationChanged;
     }
 
     public override void _ExitTree()
     {
         GridInputListener.CursorLocationChanged -= OnCursorLocationChanged;
+        GamepadInputListener.CursorLocationChanged -= OnCursorLocationChanged;
     }
 
     public IHumbleCellCollection HumbleCellsContainer => CellsContainer;
@@ -36,8 +40,23 @@ public partial class HumbleGrid : Node2D, IHumbleGrid, ISceneScript
     public void Init(GridSize gridSize, GridSkin skin)
     {
         GridInputListener.Init(gridSize);
+        GamepadInputListener.Init(gridSize, gridSize.Center);
         CellsContainer.InstantiateCells(gridSize, skin);
-        GridCursor.ShowAt(new CursorLocation.OffGrid());
+        InitCursorForCurrentDevice();
+    }
+
+    /// <summary>
+    /// 开局是否直接露出光标，看“最后动过的是哪类设备”：
+    /// 手柄 / 方向键是相对定位（光标总在格子上），鼠标不在网格内就没光标。
+    /// 之后的接管不需要额外状态：“谁最后发事件谁说了算”。
+    /// </summary>
+    void InitCursorForCurrentDevice()
+    {
+        var usesRelativePointing = DeviceDetectorDriver.Detector.Current is InputDevice.Gamepad or InputDevice.Keyboard;
+
+        GridCursor.ShowAt(usesRelativePointing
+            ? new CursorLocation.OnGrid(GamepadInputListener.Cursor)
+            : new CursorLocation.OffGrid());
     }
 
     public void PlayCongratulationEffects() => CellsContainer.PlayShuffleEffect();
