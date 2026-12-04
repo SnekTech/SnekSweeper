@@ -37,6 +37,16 @@ public partial class HumbleGrid : Node2D, IHumbleGrid, ISceneScript
     public IHumbleCellCollection HumbleCellsContainer => CellsContainer;
     public IGridCursor GridCursor => Cursor;
 
+    /// <summary>
+    /// 光标策略的唯一入口。显示和导航必须拿到同一份：
+    /// 否则锁定期会出现“光标画在锁定格、导航器 index 却能漂走”的分叉。
+    /// </summary>
+    public void SetCursorPolicy(CursorPolicy policy)
+    {
+        GridCursor.SetCursorPolicy(policy);
+        GamepadInputListener.SetCursorPolicy(policy);
+    }
+
     public void Init(GridSize gridSize, GridSkin skin)
     {
         GridInputListener.Init(gridSize);

@@ -79,7 +79,7 @@ public partial class Level1 : Node2D, ISceneScript
 
     void PresentState()
     {
-        TheGrid.Cursor.SetCursorPolicy(_gridSession.CursorPolicy);
+        TheGrid.SetCursorPolicy(_gridSession.CursorPolicy);
         HUD.UpdateBombCount(_grid.BombCount);
         HUD.UpdateFlagCount(_grid.FlagCount);
     }

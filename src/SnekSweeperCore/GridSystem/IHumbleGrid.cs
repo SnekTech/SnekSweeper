@@ -11,6 +11,9 @@ public interface IHumbleGrid
     void TriggerInitEffects();
     IGridCursor GridCursor { get; }
     void PlayCongratulationEffects();
+
+    /// <summary>光标策略的唯一入口：所有消费方（显示、导航）必须用同一份。</summary>
+    void SetCursorPolicy(CursorPolicy policy);
 }
 
 /// <summary>
