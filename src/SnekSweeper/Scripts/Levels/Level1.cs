@@ -33,7 +33,7 @@ public partial class Level1 : Node2D, ISceneScript
 
     public override void _EnterTree()
     {
-        TheGrid.GridInputListener.GridInputEmitted += OnGridInputEmitted;
+        TheGrid.GridInputEmitted += OnGridInputEmitted;
         HUD.UndoRequested += OnUndoRequested;
     }
 
@@ -41,7 +41,7 @@ public partial class Level1 : Node2D, ISceneScript
     {
         SaveData.NotifySaved();
 
-        TheGrid.GridInputListener.GridInputEmitted -= OnGridInputEmitted;
+        TheGrid.GridInputEmitted -= OnGridInputEmitted;
         HUD.UndoRequested -= OnUndoRequested;
     }
 

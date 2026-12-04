@@ -26,13 +26,23 @@ public partial class HumbleGrid : Node2D, IHumbleGrid, ISceneScript
     {
         GridInputListener.CursorLocationChanged += OnCursorLocationChanged;
         GamepadInputListener.CursorLocationChanged += OnCursorLocationChanged;
+        GridInputListener.GridInputEmitted += OnGridInputEmitted;
+        GamepadInputListener.GridInputEmitted += OnGridInputEmitted;
     }
 
     public override void _ExitTree()
     {
         GridInputListener.CursorLocationChanged -= OnCursorLocationChanged;
         GamepadInputListener.CursorLocationChanged -= OnCursorLocationChanged;
+        GridInputListener.GridInputEmitted -= OnGridInputEmitted;
+        GamepadInputListener.GridInputEmitted -= OnGridInputEmitted;
     }
+
+    /// <summary>
+    /// 合流后的玩家意图：调用方（<see cref="Levels.Level1"/>）只关心“玩家想干什么”，
+    /// 不关心它来自鼠标还是手柄。
+    /// </summary>
+    public event Action<GridInput>? GridInputEmitted;
 
     public IHumbleCellCollection HumbleCellsContainer => CellsContainer;
     public IGridCursor GridCursor => Cursor;
@@ -105,4 +115,6 @@ public partial class HumbleGrid : Node2D, IHumbleGrid, ISceneScript
     }
 
     void OnCursorLocationChanged(CursorLocation cursorLocation) => Cursor.ShowAt(cursorLocation);
+
+    void OnGridInputEmitted(GridInput gridInput) => GridInputEmitted?.Invoke(gridInput);
 }
