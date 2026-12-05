@@ -26,6 +26,9 @@ public partial class GridInputListener : Node2D
         _gridSize = gridSize;
     }
 
+    /// <summary>停掉 <c>_UnhandledInput</c>：结算 / 弹窗期间不再对指针做任何处理。</summary>
+    public void SetEnabled(bool enabled) => SetProcessUnhandledInput(enabled);
+
     public override void _UnhandledInput(InputEvent @event)
     {
         if (@event is not InputEventMouse mouseEvent) return;

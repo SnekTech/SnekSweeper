@@ -203,3 +203,15 @@ public static class GridSessionCursorExtensions
         };
     }
 }
+
+public static class GridSessionInputExtensions
+{
+    extension(GridSession session)
+    {
+        /// <summary>
+        /// 这一阶段还接不接受玩家操作。结算之后（<see cref="GridSession.Finished"/>）就不接了。
+        /// 输入层据此整体关掉，而不是靠每个调用方自己记得在弹窗前后成对开关。
+        /// </summary>
+        public bool AcceptsInput => session is not GridSession.Finished;
+    }
+}

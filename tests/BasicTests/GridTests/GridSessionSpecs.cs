@@ -65,7 +65,7 @@ public class GridSessionSpecs
     }
 
     [Test]
-    public void cursor_follows_pointer_in_other_phases()
+    public void cursor_is_free_in_other_phases()
     {
         var layout = DefaultLayout;
         var grid = new Grid(layout.Size);
@@ -78,6 +78,24 @@ public class GridSessionSpecs
         var (running, _) = GridSessionMachine.Update(initSession,
             new GridSession.Event.PlayerInput(new RevealAt(new GridIndex(0, 1))), TimeProvider.System);
         running.CursorPolicy.Should().Be(new CursorPolicy.Free());
+    }
+
+    /// <summary>结算之后不再接受玩家操作——输入层据此整体关掉，而不是靠调用方成对开关。</summary>
+    [Test]
+    public void finished_session_stops_accepting_input()
+    {
+        var layout = new MineLayout.Fixed(SingleSafeCell);
+        var grid = new Grid(layout.Size);
+
+        var (initial, _) = GridSessionMachine.Start(grid, new LevelSetup.NewGame(layout, null));
+        initial.AcceptsInput.Should().BeTrue();
+
+        // 1x2 的棋盘里 (0,1) 是唯一安全格，点开即通关
+        var (finished, _) = GridSessionMachine.Update(initial,
+            new GridSession.Event.PlayerInput(new RevealAt(new GridIndex(0, 1))), TimeProvider.System);
+
+        finished.Should().BeOfType<GridSession.Finished>();
+        finished.AcceptsInput.Should().BeFalse();
     }
 
     [Test]

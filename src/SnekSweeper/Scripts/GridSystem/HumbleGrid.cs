@@ -57,6 +57,16 @@ public partial class HumbleGrid : Node2D, IHumbleGrid, ISceneScript
         GamepadInputListener.SetCursorPolicy(policy);
     }
 
+    /// <summary>
+    /// 整体输入闸门：结算 / 弹窗期间两个输入源一起停。
+    /// 闸门状态由 <see cref="Levels.Level1"/> 从 <c>GridSession.AcceptsInput</c> 推导，不做成对开关。
+    /// </summary>
+    public void SetInputEnabled(bool enabled)
+    {
+        GridInputListener.SetEnabled(enabled);
+        GamepadInputListener.SetEnabled(enabled);
+    }
+
     public void Init(GridSize gridSize, GridSkin skin)
     {
         GridInputListener.Init(gridSize);

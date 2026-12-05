@@ -14,6 +14,9 @@ public interface IHumbleGrid
 
     /// <summary>光标策略的唯一入口：所有消费方（显示、导航）必须用同一份。</summary>
     void SetCursorPolicy(CursorPolicy policy);
+
+    /// <summary>输入闸门：关闭后两个输入源都不再产生光标移动与意图。</summary>
+    void SetInputEnabled(bool enabled);
 }
 
 /// <summary>

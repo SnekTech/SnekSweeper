@@ -63,7 +63,7 @@ public partial class Level1 : Node2D, ISceneScript
 
             var (initialSession, effects) = GridSessionMachine.Start(_grid, setup);
             _gridSession = initialSession;
-            PresentState();
+            ApplyState();
             ApplySessionEffects(effects);
         }
     }
@@ -73,13 +73,14 @@ public partial class Level1 : Node2D, ISceneScript
         var (next, effects) = GridSessionMachine.Update(_gridSession, evt, TimeProvider.System);
         _gridSession = next;
 
-        PresentState();
+        ApplyState();
         ApplySessionEffects(effects);
     }
 
-    void PresentState()
+    void ApplyState()
     {
         TheGrid.SetCursorPolicy(_gridSession.CursorPolicy);
+        TheGrid.SetInputEnabled(_gridSession.AcceptsInput);
         HUD.UpdateBombCount(_grid.BombCount);
         HUD.UpdateFlagCount(_grid.FlagCount);
     }
