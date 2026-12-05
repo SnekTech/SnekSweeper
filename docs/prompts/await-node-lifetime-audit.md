@@ -264,16 +264,15 @@ await tween.PlayAsyncUntilNodeDestroy(this, linked.Token);
    附带的结构前提（**假设，须长期保持**）：`TheGrid`(HumbleGrid) 与 `Level1` 同生死、`_grid` / `_gridSession`
    由 `Level1` 持有 ⇒ 这些访问**不需要**防御式检查。
    若将来支持"不换场地原地重建网格"（复用池 / 中途重开一局），这条前提失效，上述访问点必须重新审。
-8. **`InputMask` 的输入拦截 —— 不属于本清单，用户已接手（2026-10）**：
-   `S:/SnekSweeper/Scripts/UI/Level/Popup/PopupLayer.cs:16` 已留 todo
-   （`block input the right way, this only block mouse inputs now`）。
-   后续会同时支持**键鼠 + 手柄**两种输入，输入闸门届时会有专门设计 —— 本任务不再跟进。
-   诊断保留在此，作为那次设计的输入：
-   - 现状 `ColorRect` + `MOUSE_FILTER_STOP` **只挡鼠标**；键盘/手柄不经 GUI 命中测试
-     （`GridInputListener._UnhandledInput` 收得很宽）；
-   - 要设备无关，正确位置是在**输入适配层**放显式闸门（例如 `GridInputListener` 先问 `IsInputBlocked`），
-     而不是依赖 GUI 命中测试；
-   - 另：`InputMask` 只覆盖屏幕一部分时，未覆盖区域的鼠标事件会漏过去。
+8. **`InputMask` 的输入拦截 —— ✅ 已落地（2026-12）**：
+   设计见 `docs/design/gamepad-input.md`。闸门由会话状态推导，不做成对开关：
+   `GridSession.AcceptsInput` → `IHumbleGrid.SetInputEnabled` →
+   `GridGamepadInputListener`（`SetProcess` + `SetProcessInput`）/ `GridInputListener`（`SetProcessUnhandledInput`）。
+   命中测试那条路子不再承担拦截职责：`InputMask` 现在只负责视觉遮罩与挡 UI 点击。
+   当时的诊断（保留作背景）：
+   - `ColorRect` + `MOUSE_FILTER_STOP` **只挡鼠标**；键盘/手柄不经 GUI 命中测试；
+   - 要设备无关，正确位置是在**输入适配层**放显式闸门，而不是依赖 GUI 命中测试；
+   - `InputMask` 只覆盖屏幕一部分时，未覆盖区域的鼠标事件会漏过去。
 
 ### 4.2 类 D（**不同问题，别混进来**）
 
@@ -287,7 +286,8 @@ await tween.PlayAsyncUntilNodeDestroy(this, linked.Token);
 处置：不做专门排查，等后续遇到再单独处理（开发过程中已按"及时退订"执行）。
 若将来要扫，判据就两条：① **emitter 的生命周期 > 订阅者**；② 订阅没有在 `_ExitTree` 退订。
 当前剩下的订阅都在同一棵场景树内、且 `_ExitTree` 退订（`Level1 ← HUD.UndoRequested`、
-`Level1 ← TheGrid.GridInputListener.GridInputEmitted`）。
+`Level1 ← TheGrid.GridInputEmitted`（两路输入源由 `HumbleGrid` 合流后转发）、
+`HumbleGrid ← GridInputListener / GamepadInputListener`）。
 
 ### 4.3 已确认干净（7 个文件）
 
