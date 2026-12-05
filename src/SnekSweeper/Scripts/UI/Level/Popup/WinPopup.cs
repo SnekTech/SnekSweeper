@@ -25,6 +25,7 @@ public partial class WinPopup : PanelContainer
     public async GDTask<PopupChoiceOnWin> ShowAndGetChoiceAsync(Vector2 targetGlobalPosition,
         CancellationToken ct = default)
     {
+        _popupChoiceListener.Reset();
         await _animator.ShowAsync(targetGlobalPosition, ct);
         var choice = await _popupChoiceListener.GetChoiceAsync(ct);
         await _animator.HideAsync(ct);
