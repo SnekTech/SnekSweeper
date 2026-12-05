@@ -134,4 +134,3 @@ West / East / North ──> RevealAt / SwitchFlagAt / ChordAt      │
 - 不改会话的 UI（作弊码面板等）打开时的手柄闸门
 - `IGridCursor.SetCursorPolicy` 仍可绕过 `IHumbleGrid` 直接调用，可考虑从接口摘掉
 - `RepeatHold.Idle` 可做成单例（锁定期每帧一次小分配）
-- `PopupLayer._Ready` 里 `block input the right way` 的 todo 已部分过时（闸门已由会话接管）

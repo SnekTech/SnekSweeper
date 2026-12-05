@@ -268,7 +268,8 @@ await tween.PlayAsyncUntilNodeDestroy(this, linked.Token);
    设计见 `docs/design/gamepad-input.md`。闸门由会话状态推导，不做成对开关：
    `GridSession.AcceptsInput` → `IHumbleGrid.SetInputEnabled` →
    `GridGamepadInputListener`（`SetProcess` + `SetProcessInput`）/ `GridInputListener`（`SetProcessUnhandledInput`）。
-   命中测试那条路子不再承担拦截职责：`InputMask` 现在只负责视觉遮罩与挡 UI 点击。
+   命中测试那条路子不再承担拦截职责：`InputMask`（全屏**透明** `ColorRect`，靠默认的
+   `MOUSE_FILTER_STOP`）现在只负责挡下层 HUD 控件的鼠标点击，不再冒充“视觉遮罩”。
    当时的诊断（保留作背景）：
    - `ColorRect` + `MOUSE_FILTER_STOP` **只挡鼠标**；键盘/手柄不经 GUI 命中测试；
    - 要设备无关，正确位置是在**输入适配层**放显式闸门，而不是依赖 GUI 命中测试；
