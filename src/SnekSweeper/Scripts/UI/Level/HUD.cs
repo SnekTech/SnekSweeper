@@ -62,15 +62,28 @@ public partial class HUD : CanvasLayer, ISceneScript
 
     void UpdateDeviceText(InputDevice device)
     {
-        var deviceText = device switch
+        var deviceName = device switch
         {
             InputDevice.Mouse or InputDevice.Keyboard => "keyboard / mouse",
-            InputDevice.Gamepad { Brand: var brand } => $"{nameof(InputDevice.Gamepad)} ({brand})",
+            InputDevice.Gamepad { Brand: var brand } => $"gamepad ({BrandNameOf(brand)})",
             InputDevice.NoDevice => "-",
         };
 
-        InputDeviceLabel.Text = $"device: {deviceText}";
+        InputDeviceLabel.Text = $"device: {deviceName}";
+
+        // 文本可能被省略号截断（见 HUD.tscn 的 clip_text），完整内容挂在 tooltip 上。
+        InputDeviceLabel.TooltipText = InputDeviceLabel.Text;
     }
+
+    /// <summary>
+    /// 给玩家看的短设备名。<c>GamepadBrand</c> 是 union，直接插值会打出类型全名，所以必须穷尽映射一次。
+    /// </summary>
+    static string BrandNameOf(GamepadBrand brand) => brand switch
+    {
+        GamepadBrand.Xbox => "Xbox",
+        GamepadBrand.PlayStation => "PlayStation",
+        GamepadBrand.Nintendo => "Nintendo",
+    };
 
     void UpdateInputHint(InputDevice device)
     {
