@@ -48,12 +48,16 @@ Layer 3: Godot Scene Script
 ### Cross-project (shared classlib)
 
 ```
-GodotGadgets/                     ← Layer 1 + 2, shared across projects
-  UI/ScrollMenuCore/
+SnekGameDevKit/                    ← Layer 1 only (pure .NET, no Godot), shared
+  ScrollMenu/
     ScrollMenu.cs                 ← Layer 1
-    ScrollMenuAnimator.cs         ← Layer 1
-    ItemAction.cs                 ← Layer 1
-    ScrollMenuViewAnimator.cs     ← Layer 2 (references GodotSharp)
+    ScrollMenuAnimator.cs         ← Layer 1 (window → ItemAction 列表)
+    ScrollMenuConfig.cs           ← Layer 1
+    ScrollMenuInput.cs            ← Layer 1 (意图: Navigate / Click / Confirm)
+    ScrollMenuEffect.cs           ← Layer 1
+    IScrollMenuItem.cs            ← Layer 1
+
+GodotGadgets/                     ← Layer 1 + 2, shared across projects
   UI/Pagination/
     PaginationState.cs            ← Layer 1 (状态 + 派生 + ToViewData)
     PageNav.cs                    ← Layer 1 (导航意图的和类型)
@@ -63,9 +67,12 @@ GodotGadgets/                     ← Layer 1 + 2, shared across projects
     IPaginationView.cs            ← Layer 2 契约 (Godot-aware, 含 IAsyncContent)
     PaginationBinder.cs           ← Layer 2 (导航 → 纯转移 → 取数 → 渲染)
 
-SnekSweeper/                      ← Layer 3
+SnekSweeper/                      ← Layer 2 胶水（需要项目策略的）+ Layer 3
+  Scripts/UI/Common/ScrollMenu/
+    ScrollMenuInputMapper.cs      ← Layer 2 (InputEvent → 意图；知道项目 InputActions)
+    ScrollMenuViewAnimator.cs     ← Layer 2 (references GodotSharp)
   Scripts/UI/MainScreen/
-    ScrollMenuView.cs
+    ScrollMenuView.cs             ← Layer 3
 ```
 
 ### Single-project (no classlib)

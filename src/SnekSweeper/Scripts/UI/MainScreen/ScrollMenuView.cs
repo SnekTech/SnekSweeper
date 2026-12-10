@@ -1,7 +1,8 @@
 ﻿using System.Runtime.CompilerServices;
 using GodotGadgets.Extensions;
 using GodotGadgets.Tasks;
-using GodotGadgets.UI.ScrollMenuCore;
+using SnekGameDevKit.ScrollMenu;
+using SnekSweeper.UI.Common.ScrollMenu;
 
 namespace SnekSweeper.UI.MainScreen;
 

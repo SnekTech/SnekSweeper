@@ -1,6 +1,6 @@
 ﻿using Chickensoft.AutoInject;
 using Chickensoft.Introspection;
-using GodotGadgets.UI.ScrollMenuCore;
+using SnekGameDevKit.ScrollMenu;
 using SnekSweeper.GameStateManagement;
 using SnekSweeper.Widgets;
 using SnekSweeperCore.AppFlow;
@@ -20,6 +20,8 @@ public partial class MainMenuContainer : Control, ISceneScript
 
     [Dependency]
     ISaveDataStore SaveData => this.DependOn<ISaveDataStore>();
+    
+    // todo: input hint for the main menu screen
 
     public void OnResolved()
     {

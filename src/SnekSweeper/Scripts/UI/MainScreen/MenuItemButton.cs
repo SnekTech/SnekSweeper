@@ -1,4 +1,4 @@
-﻿using GodotGadgets.UI.ScrollMenuCore;
+﻿using SnekGameDevKit.ScrollMenu;
 
 namespace SnekSweeper.UI.MainScreen;
 
