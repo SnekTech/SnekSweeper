@@ -1,6 +1,6 @@
 namespace SnekGameDevKit.ScrollMenu;
 
-public abstract record ScrollMenuEffect;
+public closed record ScrollMenuEffect;
 
 /// <summary>Focus moved; reflow the window with this snapshot.</summary>
 public sealed record FocusMoved(IReadOnlyList<VisibleSlot> Window, NavigateDirection Direction) : ScrollMenuEffect;

@@ -18,41 +18,44 @@ public sealed class ScrollMenu
     public IScrollMenuItem CurrentFocused => _items[_currentIndex];
     public IReadOnlyList<VisibleSlot> VisibleWindow { get; private set; }
 
-    public ScrollMenuEffect Handle(ScrollMenuInput input)
-    {
-        return input switch
+    public ScrollMenuEffect Handle(ScrollMenuInput input) =>
+        input switch
         {
-            NavigateInput { Direction: NavigateDirection.Up } => Move(-1, NavigateDirection.Up),
-            NavigateInput { Direction: NavigateDirection.Down } => Move(+1, NavigateDirection.Down),
+            NavigateInput { Direction: var direction } => Move(direction),
             ConfirmInput => new ConfirmRequested(CurrentFocused),
             ClickInput { Item: var item } when item == CurrentFocused => new ConfirmRequested(item),
             ClickInput { Item: var item } => Focus(item),
-            _ => throw new SwitchExpressionException(),
         };
-    }
 
     public ScrollMenuEffect NavigateUp() => Handle(new NavigateInput(NavigateDirection.Up));
     public ScrollMenuEffect NavigateDown() => Handle(new NavigateInput(NavigateDirection.Down));
 
-    ScrollMenuEffect Move(int step, NavigateDirection direction)
+    FocusMoved Move(NavigateDirection direction)
     {
+        var step = direction switch
+        {
+            NavigateDirection.Up => -1,
+            NavigateDirection.Down => 1,
+            _ => throw new SwitchExpressionException(),
+        };
+
         _currentIndex = (_currentIndex + step).Mod(_items.Count);
-        return Emit(direction);
+        return EmitFocusMovedEffect(direction);
     }
 
-    ScrollMenuEffect Focus(IScrollMenuItem item)
+    FocusMoved Focus(IScrollMenuItem item)
     {
         var targetIndex = IndexOf(item);
         var direction = targetIndex < _currentIndex ? NavigateDirection.Up : NavigateDirection.Down;
         _currentIndex = targetIndex;
-        return Emit(direction);
+        return EmitFocusMovedEffect(direction);
     }
 
-    ScrollMenuEffect Emit(NavigateDirection direction)
+    FocusMoved EmitFocusMovedEffect(NavigateDirection direction)
     {
-        var snapshot = BuildVisibleWindow();
-        VisibleWindow = snapshot;
-        return new FocusMoved(snapshot, direction);
+        var window = BuildVisibleWindow();
+        VisibleWindow = window;
+        return new FocusMoved(window, direction);
     }
 
     int IndexOf(IScrollMenuItem item)

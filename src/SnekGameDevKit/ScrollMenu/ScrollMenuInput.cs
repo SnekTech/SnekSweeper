@@ -1,6 +1,6 @@
 namespace SnekGameDevKit.ScrollMenu;
 
-public abstract record ScrollMenuInput;
+public closed record ScrollMenuInput;
 
 /// <summary>Directional step navigation: keyboard arrows, mouse wheel, stick, d-pad.</summary>
 public sealed record NavigateInput(NavigateDirection Direction) : ScrollMenuInput;

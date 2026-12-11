@@ -1,12 +1,12 @@
-﻿using System.Runtime.CompilerServices;
-using GodotGadgets.Extensions;
+﻿using GodotGadgets.Extensions;
 using GodotGadgets.Tasks;
+using SnekGameDevKit;
 using SnekGameDevKit.ScrollMenu;
 using SnekSweeper.UI.Common.ScrollMenu;
 
 namespace SnekSweeper.UI.MainScreen;
 
-[SceneTree]
+[SceneTree(root: "ROOT")]
 public partial class ScrollMenuView : Control
 {
     const float SlotHeight = 48;
@@ -61,25 +61,21 @@ public partial class ScrollMenuView : Control
 
     void Apply(ScrollMenuEffect effect)
     {
-        switch (effect)
+        _ = effect switch
         {
-            case FocusMoved moved:
-                ApplyWindow(moved.Window, moved.Direction);
-                break;
-            case ConfirmRequested confirm:
-                RunBinding(confirm.Item);
-                break;
-            default:
-                throw new SwitchExpressionException();
-        }
+            FocusMoved moved => ApplyWindow(moved.Window, moved.Direction),
+            ConfirmRequested { Item: var confirmedItem } => RunBinding(confirmedItem),
+        };
     }
 
-    void RunBinding(IScrollMenuItem item)
+    Unit RunBinding(IScrollMenuItem item)
     {
         if (_bindings.TryGetValue(item, out var action))
         {
             action();
         }
+
+        return Unit.Value;
     }
 
     IScrollMenuItem? HitTest(Vector2 viewportPosition)
@@ -112,10 +108,12 @@ public partial class ScrollMenuView : Control
         }
     }
 
-    void ApplyWindow(IReadOnlyList<VisibleSlot> window, NavigateDirection direction)
+    Unit ApplyWindow(IReadOnlyList<VisibleSlot> window, NavigateDirection direction)
     {
         _tweenCts?.CancelAndDispose();
         _tweenCts = new CancellationTokenSource();
         _animator.Apply(window, direction, _itemNodes, _tweenCts.Token);
+
+        return Unit.Value;
     }
 }

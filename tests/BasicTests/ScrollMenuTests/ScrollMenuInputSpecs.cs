@@ -11,10 +11,11 @@ public class ScrollMenuInputSpecs
         var items = MockScrollMenuItem.CreateArray(5);
         var menu = new ScrollMenu(new ScrollMenuConfig(items));
 
-        var effect = menu.Handle(new NavigateInput(NavigateDirection.Down));
+        var effect = menu.NavigateDown();
 
         menu.CurrentFocused.Should().BeSameAs(items[1]);
-        effect.Should().BeOfType<FocusMoved>();
+        effect.Should().BeOfType<FocusMoved>()
+            .Which.Direction.Should().Be(NavigateDirection.Down);
     }
 
     [Test]
@@ -23,10 +24,11 @@ public class ScrollMenuInputSpecs
         var items = MockScrollMenuItem.CreateArray(5);
         var menu = new ScrollMenu(new ScrollMenuConfig(items));
 
-        var effect = menu.Handle(new NavigateInput(NavigateDirection.Up));
+        var effect = menu.NavigateUp();
 
         menu.CurrentFocused.Should().BeSameAs(items[^1]);
-        effect.Should().BeOfType<FocusMoved>();
+        effect.Should().BeOfType<FocusMoved>()
+            .Which.Direction.Should().Be(NavigateDirection.Up);
     }
 
     [Test]

@@ -1,5 +1,4 @@
-﻿using System.Runtime.CompilerServices;
-using GodotGadgets.Extensions;
+﻿using GodotGadgets.Extensions;
 using GodotGadgets.TweenStuff;
 using GodotTask;
 using GTweensGodot.Extensions;
@@ -35,7 +34,6 @@ public sealed class ScrollMenuViewAnimator(float slotHeight, float tweenDuration
                 EnterFromEdge enterFromEdge => ApplyEnter(node, enterFromEdge),
                 ExitToEdge exitToEdge => ApplyExit(node, exitToEdge),
                 StayHidden => ApplyHidden(node),
-                _ => throw new SwitchExpressionException(),
             };
         }
 

@@ -57,7 +57,7 @@ public sealed class ScrollMenuAnimator(float slotHeight)
 
 readonly record struct SlottedItem(int Index, ItemProminence Prominence);
 
-public abstract record ItemAction(IScrollMenuItem Item);
+public closed record ItemAction(IScrollMenuItem Item);
 
 /// <summary>Item was already visible — just slide to a new slot.</summary>
 public sealed record SlideToSlot(IScrollMenuItem Item, float TargetY, float Alpha) : ItemAction(Item);
