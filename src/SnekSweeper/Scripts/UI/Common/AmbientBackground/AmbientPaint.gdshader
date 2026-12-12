@@ -73,11 +73,11 @@ uniform float cell_px    : hint_range(0.0, 8.0, 1.0) = 1.0;  // 平涂颗粒(游
 // 单中心大漩涡: 旋转量随"到中心的半径"增大
 // ============================================================================
 vec2 swirl(vec2 p) {
-    float r = length(p);
-    float a = atan(p.y, p.x)
-            + 0.3 * spin_phase
-            - 20.0 * swirl_amount * r;
-    return vec2(cos(a), sin(a)) * r;
+	float r = length(p);
+	float a = atan(p.y, p.x)
+			+ 0.3 * spin_phase
+			- 20.0 * swirl_amount * r;
+	return vec2(cos(a), sin(a)) * r;
 }
 
 // ============================================================================
@@ -86,47 +86,47 @@ vec2 swirl(vec2 p) {
 // 中间值连续可 lerp, 不会出现"坐标尺度突变"。
 // ============================================================================
 vec2 flow_warp(vec2 p) {
-    p *= field_zoom;
-    float t = flow_phase;
-    vec2 q = vec2(p.x + p.y);
-    for (int i = 0; i < 5; i++) {
-        q += sin(max(p.x, p.y)) + p;
-        p += flow_amount * 0.5 * vec2(cos(5.1123314 + 0.353 * q.y + t * 0.131121),
-                                      sin(q.x - 0.113 * t));
-        p -= flow_amount * (cos(p.x + p.y) - sin(p.x * 0.711 - p.y));
-    }
-    return p;
+	p *= field_zoom;
+	float t = flow_phase;
+	vec2 q = vec2(p.x + p.y);
+	for (int i = 0; i < 5; i++) {
+		q += sin(max(p.x, p.y)) + p;
+		p += flow_amount * 0.5 * vec2(cos(5.1123314 + 0.353 * q.y + t * 0.131121),
+									  sin(q.x - 0.113 * t));
+		p -= flow_amount * (cos(p.x + p.y) - sin(p.x * 0.711 - p.y));
+	}
+	return p;
 }
 
 // ============================================================================
 // 上色: base -> main -> accent 三段色带(最多混合相邻两色, 不会出脏色)
 // ============================================================================
 vec3 colorize(vec2 p) {
-    // 线性标定: |p| 的实际量级约为 0 ~ field_zoom*0.5(屏幕上约 0~30),
-    // band_scale≈0.035~0.05 正好把这段范围铺满整条色带 [0,1] => base->main->accent。
-    // (注意: 大幅改动 field_zoom 时, 因 |p| 随之放大, 需要重新微调 band_scale。)
-    float t = clamp(length(p) * band_scale, 0.0, 1.0);
+	// 线性标定: |p| 的实际量级约为 0 ~ field_zoom*0.5(屏幕上约 0~30),
+	// band_scale≈0.035~0.05 正好把这段范围铺满整条色带 [0,1] => base->main->accent。
+	// (注意: 大幅改动 field_zoom 时, 因 |p| 随之放大, 需要重新微调 band_scale。)
+	float t = clamp(length(p) * band_scale, 0.0, 1.0);
 
-    float seg = t * 2.0;          // 0..2, 三段的分界在 1.0
-    float fr = fract(seg);        // 段内位置
-    float w = mix(0.5, 0.02, band_hardness);       // 过渡带宽: 大=绵软, 小=硬边
-    fr = smoothstep(0.5 - w, 0.5 + w, fr);
+	float seg = t * 2.0;          // 0..2, 三段的分界在 1.0
+	float fr = fract(seg);        // 段内位置
+	float w = mix(0.5, 0.02, band_hardness);       // 过渡带宽: 大=绵软, 小=硬边
+	fr = smoothstep(0.5 - w, 0.5 + w, fr);
 
-    vec3 lower = mix(colour_base.rgb, colour_main.rgb, fr);   // base <-> main
-    vec3 upper = mix(colour_main.rgb, colour_accent.rgb, fr); // main <-> accent
-    return mix(lower, upper, step(1.0, seg));
+	vec3 lower = mix(colour_base.rgb, colour_main.rgb, fr);   // base <-> main
+	vec3 upper = mix(colour_main.rgb, colour_accent.rgb, fr); // main <-> accent
+	return mix(lower, upper, step(1.0, seg));
 }
 
 void fragment() {
-    // 坐标准备: 以 viewport(game pixel)为单位, 居中并按对角线归一化
-    vec2 res = 1.0 / SCREEN_PIXEL_SIZE;   // 本项目里 = (640, 360)
-    vec2 px = FRAGCOORD.xy;
-    if (cell_px > 0.0) {
-        px = floor(px / cell_px) * cell_px;      // 可选: 游戏像素单位的粗颗粒
-    }
-    vec2 p = (px - 0.5 * res) / length(res);     // 居中, 范围约 [-0.44, 0.44]
+	// 坐标准备: 以 viewport(game pixel)为单位, 居中并按对角线归一化
+	vec2 res = 1.0 / SCREEN_PIXEL_SIZE;   // 本项目里 = (640, 360)
+	vec2 px = FRAGCOORD.xy;
+	if (cell_px > 0.0) {
+		px = floor(px / cell_px) * cell_px;      // 可选: 游戏像素单位的粗颗粒
+	}
+	vec2 p = (px - 0.5 * res) / length(res);     // 居中, 范围约 [-0.44, 0.44]
 
-    p = swirl(p);          // 单中心大漩涡
-    p = flow_warp(p);      // 流动: "颜料被搅拌"
-    COLOR = vec4(colorize(p) * brightness, 1.0);
+	p = swirl(p);          // 单中心大漩涡
+	p = flow_warp(p);      // 流动: "颜料被搅拌"
+	COLOR = vec4(colorize(p) * brightness, 1.0);
 }

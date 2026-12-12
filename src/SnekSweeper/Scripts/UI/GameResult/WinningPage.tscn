@@ -1,9 +1,9 @@
-[gd_scene load_steps=3 format=3 uid="uid://by7l56sawano"]
+[gd_scene format=3 uid="uid://by7l56sawano"]
 
 [ext_resource type="PackedScene" uid="uid://bm3lx1wgwydcm" path="res://Scripts/UI/Common/BackToMainButton.tscn" id="1_fcdx8"]
 [ext_resource type="Script" uid="uid://ir6o0yobw2i7" path="res://Scripts/UI/GameResult/WinningPage.cs" id="1_otbjj"]
 
-[node name="WinningPage" type="MarginContainer"]
+[node name="WinningPage" type="MarginContainer" unique_id=206916371]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -11,16 +11,16 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_otbjj")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="."]
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1026796142]
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
 metadata/_edit_group_ = true
 
-[node name="Label" type="Label" parent="VBoxContainer"]
+[node name="Label" type="Label" parent="VBoxContainer" unique_id=310806466]
 layout_mode = 2
 theme_override_font_sizes/font_size = 80
 text = "You win!"
 
-[node name="BackToMainButton" parent="VBoxContainer" instance=ExtResource("1_fcdx8")]
+[node name="BackToMainButton" parent="VBoxContainer" unique_id=516851581 instance=ExtResource("1_fcdx8")]
 layout_mode = 2

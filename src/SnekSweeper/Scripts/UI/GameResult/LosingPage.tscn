@@ -1,9 +1,9 @@
-[gd_scene load_steps=3 format=3 uid="uid://w1c3ere2p3fy"]
+[gd_scene format=3 uid="uid://w1c3ere2p3fy"]
 
 [ext_resource type="Script" uid="uid://dfiewtjvasygo" path="res://Scripts/UI/GameResult/LosingPage.cs" id="1_u1fny"]
 [ext_resource type="PackedScene" uid="uid://bm3lx1wgwydcm" path="res://Scripts/UI/Common/BackToMainButton.tscn" id="1_ws02i"]
 
-[node name="LosingPage" type="MarginContainer"]
+[node name="LosingPage" type="MarginContainer" unique_id=1218724161]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -11,16 +11,16 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_u1fny")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="."]
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=80559272]
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
 metadata/_edit_group_ = true
 
-[node name="Label" type="Label" parent="VBoxContainer"]
+[node name="Label" type="Label" parent="VBoxContainer" unique_id=2089580743]
 layout_mode = 2
 theme_override_font_sizes/font_size = 80
 text = "You lose!"
 
-[node name="BackToMainButton" parent="VBoxContainer" instance=ExtResource("1_ws02i")]
+[node name="BackToMainButton" parent="VBoxContainer" unique_id=441426761 instance=ExtResource("1_ws02i")]
 layout_mode = 2

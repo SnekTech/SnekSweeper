@@ -8,15 +8,11 @@
 
 config_version=5
 
-[animation]
-
-compatibility/default_parent_skeleton_in_mesh_instance_3d=true
-
 [application]
 
 config/name="SnekSweeper"
 run/main_scene="uid://bp0uau12h4nqd"
-config/features=PackedStringArray("4.7", "C#", "Mobile")
+config/features=PackedStringArray("4.8", "C#", "Mobile")
 config/icon="res://mine_icon.png"
 
 [autoload]

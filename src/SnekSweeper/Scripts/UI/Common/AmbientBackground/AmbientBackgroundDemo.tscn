@@ -1,9 +1,9 @@
-[gd_scene load_steps=3 format=3 uid="uid://5fflqxg1jtra"]
+[gd_scene format=3 uid="uid://5fflqxg1jtra"]
 
-[ext_resource type="Script" path="res://Scripts/UI/Common/AmbientBackground/AmbientBackgroundDemo.cs" id="1_script"]
-[ext_resource type="PackedScene" path="res://Scripts/UI/Common/AmbientBackground/AmbientBackground.tscn" id="2_background"]
+[ext_resource type="Script" uid="uid://bxuxy1tvf32n2" path="res://Scripts/UI/Common/AmbientBackground/AmbientBackgroundDemo.cs" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://d2ax7afc5h1bq" path="res://Scripts/UI/Common/AmbientBackground/AmbientBackground.tscn" id="2_background"]
 
-[node name="AmbientBackgroundDemo" type="Control"]
+[node name="AmbientBackgroundDemo" type="Control" unique_id=1350446617]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -12,10 +12,10 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_script")
 
-[node name="Background" parent="." instance=ExtResource("2_background")]
+[node name="Background" parent="." unique_id=572968248 instance=ExtResource("2_background")]
 unique_name_in_owner = true
 
-[node name="Buttons" type="HBoxContainer" parent="."]
+[node name="Buttons" type="HBoxContainer" parent="." unique_id=1806659340]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = -1
@@ -29,6 +29,5 @@ offset_right = 160.0
 offset_bottom = -16.0
 grow_horizontal = 2
 grow_vertical = 0
-alignment = 1
 theme_override_constants/separation = 12
-
+alignment = 1

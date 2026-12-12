@@ -1,10 +1,10 @@
-[gd_scene load_steps=4 format=3 uid="uid://d05cgegldnxei"]
+[gd_scene format=3 uid="uid://d05cgegldnxei"]
 
 [ext_resource type="Script" uid="uid://dbgpbjx6h2wit" path="res://Scripts/CheatCodeSystem/UI/CheatCodePage.cs" id="1_j7dlw"]
 [ext_resource type="PackedScene" uid="uid://bm3lx1wgwydcm" path="res://Scripts/UI/Common/BackToMainButton.tscn" id="1_tiqmo"]
 [ext_resource type="PackedScene" uid="uid://noy7w7ol2kkj" path="res://Scripts/UI/TooltipSystem/TooltipLayer.tscn" id="3_oy5jd"]
 
-[node name="CheatCodePage" type="Control"]
+[node name="CheatCodePage" type="Control" unique_id=1397007272]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -13,7 +13,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_j7dlw")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="."]
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=965870174]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -22,24 +22,24 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 30
 
-[node name="Header" type="MarginContainer" parent="VBoxContainer"]
+[node name="Header" type="MarginContainer" parent="VBoxContainer" unique_id=684541804]
 layout_mode = 2
 theme_override_constants/margin_left = 10
 theme_override_constants/margin_top = 10
 theme_override_constants/margin_right = 10
 theme_override_constants/margin_bottom = 10
 
-[node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer/Header"]
+[node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer/Header" unique_id=1735739167]
 layout_mode = 2
 
-[node name="BackToMainButton" parent="VBoxContainer/Header/HBoxContainer" instance=ExtResource("1_tiqmo")]
+[node name="BackToMainButton" parent="VBoxContainer/Header/HBoxContainer" unique_id=508648661 instance=ExtResource("1_tiqmo")]
 layout_mode = 2
 
-[node name="CardContainer" type="GridContainer" parent="VBoxContainer"]
+[node name="CardContainer" type="GridContainer" parent="VBoxContainer" unique_id=223364751]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_constants/h_separation = 10
 columns = 3
 
-[node name="TooltipLayer" parent="." instance=ExtResource("3_oy5jd")]
+[node name="TooltipLayer" parent="." unique_id=1109215091 instance=ExtResource("3_oy5jd")]

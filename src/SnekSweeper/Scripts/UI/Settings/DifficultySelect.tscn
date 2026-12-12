@@ -1,16 +1,16 @@
-[gd_scene load_steps=2 format=3 uid="uid://drs0wut85d15m"]
+[gd_scene format=3 uid="uid://drs0wut85d15m"]
 
 [ext_resource type="Script" uid="uid://cjqeueesy3rpk" path="res://Scripts/UI/Settings/DifficultySelect.cs" id="1_0n7yu"]
 
-[node name="DifficultySelect" type="HBoxContainer"]
+[node name="DifficultySelect" type="HBoxContainer" unique_id=941963368]
 script = ExtResource("1_0n7yu")
 metadata/_edit_group_ = true
 
-[node name="Label" type="Label" parent="."]
+[node name="Label" type="Label" parent="." unique_id=1941578449]
 layout_mode = 2
 text = "Difficulty"
 
-[node name="DifficultyOptionButton" type="OptionButton" parent="."]
+[node name="DifficultyOptionButton" type="OptionButton" parent="." unique_id=880878592]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 10
