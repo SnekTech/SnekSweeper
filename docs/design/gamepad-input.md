@@ -1,8 +1,9 @@
 # 手柄输入支持（Living Doc）
 
-> 状态：**核心路径已落地**（2026-12-05 手动验收全项通过）；剩余项见「后续」一节。
+> 状态：**关卡路径已落地**（2026-12-05 验收通过）；**主菜单输入源已落地**（2026-12-15）。
+> 剩余项见「后续」一节。
 > 决策日志：`✅ 已定` / `🔶 建议（待确认）` / `❓ 待定`。
-> 最后更新：2026-12-05
+> 最后更新：2026-12-15
 
 ## todo list
 
@@ -17,6 +18,12 @@
   - [x] 意图合流（`HumbleGrid.GridInputEmitted`）
   - [x] 输入闸门（`GridSession.AcceptsInput`）
   - [x] 手动验收
+- [x] main menu 多设备输入源
+  - [x] ScrollMenu 纯域搬到 `SnekGameDevKit`、Godot 胶水搬到 app
+  - [x] `menu_up` / `menu_down` / `menu_confirm` action
+  - [x] `ScrollMenuInputMapper` 改走 action；摇杆走 `AxisEdge`（修掉一次推杆滚多格）
+  - [x] `ScrollMenuInput` / `ScrollMenuEffect` / `ItemAction` 收紧为 closed
+- [ ] main menu input hint
 - [ ] gamepad undo（`HUD.UndoRequested` 目前只有鼠标 / 键盘触发）
 - [ ] 摇杆手感参数真机调优
 - [ ] 「不改会话的 UI」打开时的手柄闸门（例如作弊码面板）
@@ -60,6 +67,26 @@ West / East / North ──> RevealAt / SwitchFlagAt / ChordAt      │
 
 绝对定位（鼠标）是**零状态**的纯函数：位置由指针坐标直接算出。整个光标域里只有 `CursorNavigator` 有状态。
 
+### 菜单输入：三类输入 × 各自归属（2026-12）
+
+| 类别 | 例子 | 形状 | 归属 |
+|---|---|---|---|
+| **离散信号** | 键盘键 / DPad / 面键 | 命名布尔 | `InputActions`（`menu_up` / `menu_down` / `menu_confirm`） |
+| **连续值** | 左摇杆轴 | 量级 | 直连 `InputEventJoypadMotion` + `SnekGameDevKit.ScrollMenu.AxisEdge`（滞回） |
+| **位置事件** | 左键点击 / 滚轮 | 坐标 + 动作 | 直连 `InputEventMouseButton`，hit test 在适配层消化成 `ClickInput(item)` |
+
+ScrollMenu 纯逻辑在 `SnekGameDevKit.ScrollMenu`（`ScrollMenu` / `Config` / `Input` / `Effect` /
+`Animator` / `IScrollMenuItem` / `AxisEdge`）；Godot 胶水在 `SnekSweeper/Scripts/UI/Common/ScrollMenu/`
+（`ScrollMenuInputMapper` / `ScrollMenuViewAnimator`）—— 因为胶水要引用项目的 `InputActions`，库不能引用项目。
+
+```
+原始 InputEvent ──> ScrollMenuInputMapper ──> ScrollMenuInput(DU) ──> ScrollMenu.Handle ──> ScrollMenuEffect
+                         │
+                         ├─ 离散：IsActionPressed(menu_*)（先过滤 IsEcho）
+                         ├─ 轴：AxisEdge.Next(v) → -1/0/+1
+                         └─ 指针：hitTest(position) → ClickInput / null
+```
+
 ## 决策日志
 
 1. ✅ **光标域独立于网格域**
@@ -102,6 +129,26 @@ West / East / North ──> RevealAt / SwitchFlagAt / ChordAt      │
     Godot 4.7 的 C# 绑定只有 `A/B/X/Y`（没有 `West/East/North`）：`X`=西、`B`=东、`Y`=北，
     与 HUD 提示的 Reveal / Flag / Chord 位置一致。
 
+11. ✅ **三类输入，三种归属**（2026-12-15）
+    离散信号走 `InputActions`；连续值（摇杆）直连事件 + `AxisEdge` 滞回；位置事件（指针）直连事件、
+    并在适配层做 hit test。action 是"命名布尔信号"，故意丢弃了值和位置——强行统一只会把差异藏起来。
+
+12. ✅ **菜单保持事件驱动，不做每帧采样**
+    `ScrollMenuInput` 的 DU 互斥性恰好对应"一个事件一个意图"。每帧采样的话，一帧里可能同时有
+    "摇杆向下 + 确认按下"，单个 DU 表达不了（会退化成一批意图的列表）。
+
+13. ✅ **`MenuInputSample` 被否决**
+    把三类互斥输入塞进一个 record struct 必然出现 nullable `ClickedItem`；而 `ScrollMenuInput`
+    已经是正确的 DU（`NavigateInput` / `ClickInput` / `ConfirmInput`）。域已有所需类型时不要再造平行概念。
+
+14. ✅ **ScrollMenu 纯域 → `SnekGameDevKit`，Godot 胶水 → app**
+    Layer 2 的策略（按键名）要引用项目 `InputActions`；库不能引用项目。
+    所以"纯域"与"依赖项目策略的胶水"分开住——这也是 GodotGadgets / app 边界的示范。
+
+15. ✅ **`AxisEdge` 是独立的纯类型，不属于 `ScrollMenu`**
+    它只做"1D 轴值 → 方向边沿"，不关心菜单；滞回参数（0.5 / 0.35）与 `CursorFeel.Default` 同基线，
+    但先各自定义，等第三个使用者出现再考虑统一。
+
 ## 手动验收清单（2026-12-05 全项通过）
 
 - [x] 鼠标左键揭示 / 右键插旗 / 双击 chord 与改造前一致
@@ -126,11 +173,23 @@ West / East / North ──> RevealAt / SwitchFlagAt / ChordAt      │
   阈值只归 `CursorFeel`。
 - **`PopupChoiceListener.Reset()` 必须在弹窗展示之前调用**：`SlideInAsync` 第一行就 `Show()`，
   晚于那一刻重置会把 0.6s 动画期间的按键静默丢弃。
+- **用 `IsActionPressed` 判定按键时必须先过滤 `IsEcho()`**：Godot 对"按住键的重复事件"同样返回 true，
+  不过滤会让按住方向键连续滚动菜单。
+
+## 下一步：主菜单 input hint
+
+- 复用 `GamepadHintList` / `GamepadHintSegment` / `GamepadGlyphCatalog`（零改动）
+- 抽出「设备 → 提示列表」的表（每个场景一张）+ 通用 `InputHintView`（订阅 `DeviceChanged` + 刷新）
+- `InputHint` 需要"纯文本"形态（`Glyph` 为空只显示 label）—— `IGamepadGlyphProvider` 目前只有 face button，
+  键鼠提示目前无图标可用
+- 入口：`MainMenuContainer.cs` 的 `// todo: input hint for the main menu screen`
 
 ## 后续
 
 - 手柄 Undo 映射（候选：`Back` / `左肩键`）
-- `CursorFeel.Default` 真机调优（阈值 0.5 / 0.35、延迟 0.35s、间隔 0.09s 是当前基线）
+- `CursorFeel.Default` / `AxisEdge` 阈值真机调优（0.5 / 0.35、延迟 0.35s、间隔 0.09s 是当前基线）
 - 不改会话的 UI（作弊码面板等）打开时的手柄闸门
 - `IGridCursor.SetCursorPolicy` 仍可绕过 `IHumbleGrid` 直接调用，可考虑从接口摘掉
 - `RepeatHold.Idle` 可做成单例（锁定期每帧一次小分配）
+- `menu_back` action（等出现"返回上一级"的页面再加）
+- "输入步进"原语统一（`CursorFeel` 与 `AxisEdge` 的差异 → 等第三个使用者出现再看）
