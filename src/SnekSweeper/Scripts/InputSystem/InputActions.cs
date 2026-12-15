@@ -27,4 +27,9 @@ public static class InputActions
     public static readonly StringName Reveal = "reveal";
     public static readonly StringName Flag = "flag";
     public static readonly StringName Chord = "chord";
+
+    // 菜单导航（与 cursor_* 刻意分开：语义不同，remap 时要能独立改）
+    public static readonly StringName MenuUp = "menu_up";
+    public static readonly StringName MenuDown = "menu_down";
+    public static readonly StringName MenuConfirm = "menu_confirm";
 }

@@ -22,6 +22,7 @@ public static class InputMapInstaller
         InstallPointer();
         InstallNavigation();
         InstallGridActions();
+        InstallMenu();
     }
 
     static void InstallPointer()
@@ -72,6 +73,26 @@ public static class InputMapInstaller
 
         Register(ButtonDeadzone, InputActions.Chord,
             new InputEventJoypadButton { ButtonIndex = JoyButton.Y });
+    }
+
+    /// <summary>
+    /// 菜单导航。左摇杆<b>不</b>注册在这里：模拟轴需要"进入 / 退出两个阈值"的滞回，
+    /// 而 action 只有一个死区，表达不了 —— 所以摇杆由菜单的输入适配层直连处理。
+    /// </summary>
+    static void InstallMenu()
+    {
+        Register(ButtonDeadzone, InputActions.MenuUp,
+            new InputEventKey { PhysicalKeycode = Key.Up },
+            new InputEventJoypadButton { ButtonIndex = JoyButton.DpadUp });
+
+        Register(ButtonDeadzone, InputActions.MenuDown,
+            new InputEventKey { PhysicalKeycode = Key.Down },
+            new InputEventJoypadButton { ButtonIndex = JoyButton.DpadDown });
+
+        Register(ButtonDeadzone, InputActions.MenuConfirm,
+            new InputEventKey { PhysicalKeycode = Key.Enter },
+            new InputEventKey { PhysicalKeycode = Key.KpEnter },
+            new InputEventJoypadButton { ButtonIndex = JoyButton.A });
     }
 
     /// <summary>
