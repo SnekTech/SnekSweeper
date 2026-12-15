@@ -5,7 +5,7 @@ namespace BasicTests.ScrollMenuTests;
 
 /// <summary>
 /// 轴边沿的语义锁。核心不变式：同一方向只产出一次；带内保持按住；掉出退出阈值才松开；
-/// 反向直接切方向（不经过"先松开"）。
+/// 反向越过对面的进入阈值 → 直接切方向；反向落回滞回带内 → 视为松开。
 /// </summary>
 public class AxisEdgeSpecs
 {
@@ -48,6 +48,16 @@ public class AxisEdgeSpecs
         edge.Next(0.6f).Should().Be(1);
         edge.Next(-0.6f).Should().Be(-1);
         edge.Next(-0.6f).Should().Be(0);
+    }
+
+    [Test]
+    public void reversing_below_the_exit_threshold_releases()
+    {
+        var edge = new AxisEdge(enterThreshold: 0.5f, exitThreshold: 0.35f);
+
+        edge.Next(0.6f).Should().Be(1);
+        edge.Next(-0.3f).Should().Be(0);   // |−0.3| < 0.35：松开，但没越过负向进入阈值，不产生意图
+        edge.Next(0.6f).Should().Be(1);    // 已经松开 → 再推正向算新的一次；没松开的话这里会是 0
     }
 
     [Test]
