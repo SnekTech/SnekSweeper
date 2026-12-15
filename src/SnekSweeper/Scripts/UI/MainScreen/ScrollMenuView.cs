@@ -78,18 +78,9 @@ public partial class ScrollMenuView : Control
         return Unit.Value;
     }
 
-    IScrollMenuItem? HitTest(Vector2 viewportPosition)
-    {
-        foreach (var node in _itemNodes)
-        {
-            if (node.GetGlobalRect().HasPoint(viewportPosition))
-            {
-                return (IScrollMenuItem)node;
-            }
-        }
-
-        return null;
-    }
+    IScrollMenuItem? HitTest(Vector2 viewportPosition) => _itemNodes
+        .Where(node => node.GetGlobalRect().HasPoint(viewportPosition))
+        .Cast<IScrollMenuItem>().FirstOrDefault();
 
     void PlaceAllItems(IReadOnlyList<IScrollMenuItem> items)
     {
