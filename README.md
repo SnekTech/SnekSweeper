@@ -4,7 +4,15 @@ A minesweeper game with modern game features & nice pixel art assets.
 
 ## Todo
 
-- [ ] minesweeper controller support
+- [x] grid input gamepad support
+- [ ] main menu input hint
+- [ ] grid undo for gamepad
+- [ ] gamepad support for all GUI
+  - [ ] settings
+  - [ ] history
+  - [ ] cheat code
+  - [ ] tutorial
+- [ ] refactor grid-related interfaces
 
 ## Done
 
