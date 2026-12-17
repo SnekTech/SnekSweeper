@@ -35,7 +35,10 @@ public readonly record struct CursorFeel(
 /// </summary>
 public closed record RepeatHold
 {
-    public sealed record Idle : RepeatHold;
+    public sealed record Idle : RepeatHold
+    {
+        public static Idle Instance { get; } = new();
+    }
 
     public sealed record Held(CursorDirection Direction, double NextFireAt) : RepeatHold;
 }
@@ -63,7 +66,7 @@ public static class CursorNavigatorExtensions
     extension(CursorNavigator navigator)
     {
         public static CursorNavigator Initial(GridSize size, GridIndex index) =>
-            new(size, index, new RepeatHold.Idle());
+            new(size, index, RepeatHold.Idle.Instance);
 
         /// <summary>
         /// 纯状态转移。光标"没动"不是一个需要报告的结果 —— 它就是 <see cref="Index"/> 原样。
@@ -75,12 +78,12 @@ public static class CursorNavigatorExtensions
         public CursorNavigator Step(NavigationEvent @event, CursorPolicy policy, CursorFeel feel)
         {
             if (policy is CursorPolicy.LockedTo locked)
-                return navigator with { Index = locked.Index, Hold = new RepeatHold.Idle() };
+                return navigator with { Index = locked.Index, Hold = RepeatHold.Idle.Instance };
 
             return @event switch
             {
                 NavigationEvent.PlaceAt placed =>
-                    navigator with { Index = placed.Index, Hold = new RepeatHold.Idle() },
+                    navigator with { Index = placed.Index, Hold = RepeatHold.Idle.Instance },
 
                 NavigationEvent.Aim aim =>
                     navigator.AimAt(aim, feel),
@@ -123,7 +126,7 @@ public static class CursorNavigatorExtensions
         /// <summary>已经松开就原样返回，避免空闲时每帧新建一个 <see cref="RepeatHold.Idle"/>。</summary>
         CursorNavigator ReleaseHold() => navigator.Hold switch
         {
-            RepeatHold.Held => navigator with { Hold = new RepeatHold.Idle() },
+            RepeatHold.Held => navigator with { Hold = RepeatHold.Idle.Instance },
             _ => navigator,
         };
 
