@@ -1,7 +1,6 @@
 ﻿using GodotGadgets.InputProcessing;
 using GodotTask;
 using SnekSweeper.Autoloads;
-using SnekSweeper.CustomResources;
 using SnekSweeper.UI.Common.InputHintView;
 using SnekSweeper.Widgets;
 using SnekSweeperCore.LevelManagement;
@@ -11,9 +10,6 @@ namespace SnekSweeper.UI.Level;
 [SceneTree]
 public partial class HUD : CanvasLayer, ISceneScript
 {
-    [Export]
-    GamepadGlyphCatalog _gamepadGlyphCatalog = null!;
-
     static DeviceDetector Detector => DeviceDetectorDriver.Detector;
 
     public override void _EnterTree()
@@ -25,7 +21,7 @@ public partial class HUD : CanvasLayer, ISceneScript
     public override void _Ready()
     {
         UpdateDeviceText(Detector.Current);
-        UpdateInputHint(Detector.Current);
+        InputHintView.Init(HintTable);
     }
 
     public override void _ExitTree()
@@ -42,11 +38,7 @@ public partial class HUD : CanvasLayer, ISceneScript
 
     void OnUndoPressed() => UndoRequested?.Invoke();
 
-    void OnDeviceChanged(InputDevice previous, InputDevice detected)
-    {
-        UpdateDeviceText(detected);
-        UpdateInputHint(detected);
-    }
+    void OnDeviceChanged(InputDevice previous, InputDevice detected) => UpdateDeviceText(detected);
 
     public event Action? UndoRequested;
 
@@ -85,8 +77,13 @@ public partial class HUD : CanvasLayer, ISceneScript
         GamepadBrand.Nintendo => "Nintendo",
     };
 
-    void UpdateInputHint(InputDevice device)
-    {
-        GamepadHintList.ShowHints(InputHintPresenter.DeviceHints(device, _gamepadGlyphCatalog));
-    }
+    static readonly InputHintTable HintTable = new(
+        Gamepad: glyphs =>
+        [
+            new InputHint.Glyph(glyphs.Glyph(new GamepadFaceButton.West()), "Reveal"),
+            new InputHint.Glyph(glyphs.Glyph(new GamepadFaceButton.East()), "Flag"),
+            new InputHint.Glyph(glyphs.Glyph(new GamepadFaceButton.North()), "Chord"),
+        ],
+        Keyboard: [],
+        Mouse: []);
 }

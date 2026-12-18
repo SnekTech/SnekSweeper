@@ -1,7 +1,9 @@
 ﻿using Chickensoft.AutoInject;
 using Chickensoft.Introspection;
+using GodotGadgets.InputProcessing;
 using SnekGameDevKit.ScrollMenu;
 using SnekSweeper.GameStateManagement;
+using SnekSweeper.UI.Common.InputHintView;
 using SnekSweeper.Widgets;
 using SnekSweeperCore.AppFlow;
 using SnekSweeperCore.LevelManagement;
@@ -20,8 +22,6 @@ public partial class MainMenuContainer : Control, ISceneScript
 
     [Dependency]
     ISaveDataStore SaveData => this.DependOn<ISaveDataStore>();
-    
-    // todo: input hint for the main menu screen
 
     public void OnResolved()
     {
@@ -37,6 +37,7 @@ public partial class MainMenuContainer : Control, ISceneScript
         TrySetupContinueButton();
 
         _.ScrollMenuView.Init(bindings);
+        InputHintView.Init(HintTable);
         return;
 
         void TrySetupContinueButton()
@@ -84,4 +85,21 @@ public partial class MainMenuContainer : Control, ISceneScript
 
     static MenuItemBinding CreateButtonWithBinding(string buttonText, Action onConfirm) =>
         new(new MenuItemButton { Text = buttonText }, onConfirm);
+
+    static readonly InputHintTable HintTable = new(
+        Gamepad: glyphs =>
+        [
+            new InputHint.Glyph(InputHintPlaceholder.Glyph, "Select"),
+            new InputHint.Glyph(glyphs.Glyph(new GamepadFaceButton.South()), "Confirm"),
+        ],
+        Keyboard:
+        [
+            new InputHint.KeyCap(["↑", "↓"], "Select"),
+            new InputHint.KeyCap(["Enter"], "Confirm"),
+        ],
+        Mouse:
+        [
+            new InputHint.Glyph(InputHintPlaceholder.Glyph, "Select"),
+            new InputHint.Glyph(InputHintPlaceholder.Glyph, "Confirm"),
+        ]);
 }

@@ -1,9 +1,10 @@
 # 手柄输入支持（Living Doc）
 
-> 状态：**关卡路径已落地**（2026-12-05 验收通过）；**主菜单输入源已落地**（2026-12-15）。
+> 状态：**关卡路径已落地**（2026-12-05 验收通过）；**主菜单输入源已落地**（2026-12-15）；
+> **输入提示组件重构 + 主菜单提示已落地**（2026-12-17，待真机验收）。
 > 剩余项见「后续」一节。
 > 决策日志：`✅ 已定` / `🔶 建议（待确认）` / `❓ 待定`。
-> 最后更新：2026-12-15
+> 最后更新：2026-12-17
 
 ## todo list
 
@@ -23,7 +24,12 @@
   - [x] `menu_up` / `menu_down` / `menu_confirm` action
   - [x] `ScrollMenuInputMapper` 改走 action；摇杆走 `AxisEdge`（修掉一次推杆滚多格）
   - [x] `ScrollMenuInput` / `ScrollMenuEffect` / `ItemAction` 收紧为 closed
-- [ ] main menu input hint
+- [x] main menu input hint
+  - [x] `InputHint` 改成 closed DU（`Glyph` / `KeyCap`）
+  - [x] `InputHintTable` + `InputHintResolver` + 可复用 `InputHintView`
+  - [x] 关卡 HUD 与主菜单各自一张表 + 挂一个 `InputHintView` 实例
+  - [ ] 用实际的图标代替 unit placeholder
+  - [ ] 真机验收
 - [ ] gamepad undo（`HUD.UndoRequested` 目前只有鼠标 / 键盘触发）
 - [ ] 摇杆手感参数真机调优
 - [ ] 「不改会话的 UI」打开时的手柄闸门（例如作弊码面板）
@@ -176,20 +182,34 @@ ScrollMenu 纯逻辑在 `SnekGameDevKit.ScrollMenu`（`ScrollMenu` / `Config` / 
 - **用 `IsActionPressed` 判定按键时必须先过滤 `IsEcho()`**：Godot 对"按住键的重复事件"同样返回 true，
   不过滤会让按住方向键连续滚动菜单。
 
-## 下一步：主菜单 input hint
+## 输入提示组件（2026-12-17 重构）
 
-- 复用 `GamepadHintList` / `GamepadHintSegment` / `GamepadGlyphCatalog`（零改动）
-- 抽出「设备 → 提示列表」的表（每个场景一张）+ 通用 `InputHintView`（订阅 `DeviceChanged` + 刷新）
-- `InputHint` 需要"纯文本"形态（`Glyph` 为空只显示 label）—— `IGamepadGlyphProvider` 目前只有 face button，
-  键鼠提示目前无图标可用
-- 入口：`MainMenuContainer.cs` 的 `// todo: input hint for the main menu screen`
+旧的 `GamepadHintList` / `GamepadHintSegment` / `InputHintPresenter` 换成「一张表 + 一个可复用视图」，
+两个场景（`HUD` / `MainMenuContainer`）只差一张表。
+
+- **`GodotGadgets/InputProcessing/InputHint.cs` → closed DU**：
+  - `Glyph(Texture2D Texture, string Label)`：手柄按键 / DPad / 鼠标等「一张贴图 + 文字」
+  - `KeyCap(IReadOnlyList<string> Keys, string Label)`：键盘按键，键帽上画字符（多键帽 = keys 多条）
+  - 两个形态互斥 —— 不再有「`Glyph` 为 null 只显示文字」这种空态
+- **`Scripts/UI/Common/InputHintView/`**：
+  - `InputHintTable`：`Gamepad(provider) / Keyboard / Mouse` 三项（空列表 = 该设备不显示提示）。
+    手柄贴图随品牌变，所以存工厂；键鼠与品牌无关，直接存列表。
+  - `InputHintResolver.Resolve(table, device, catalog)`：穷尽 `InputDevice`（新增形态会编译报错）。
+  - `InputHintView`：`[Export] GamepadGlyphCatalog` + 订阅 `DeviceChanged` + `Init(table)`。
+  - `InputHintSegment`：`InputHint` 两形态 switch 穷尽；`KeyCap`：`PanelContainer` + `StyleBoxFlat`。
+- **场景侧只做两件事**：tscn 里挂一个 `InputHintView` 实例（填 `_gamepadGlyphCatalog`），
+  代码里 `InputHintView.Init(HintTable)`（静态 `HintTable` 写在各场景脚本：`HUD.cs` / `MainMenuContainer.cs`）。
+- 主菜单不显示设备名 label（只有提示）；`HUD.InputDeviceLabel` 保持原样。
+- **占位素材**：`InputHintPlaceholder.Glyph`（`res://Art/unit.png` 最近邻放大到 16x16）。
+  手柄 DPad / 摇杆、鼠标滚轮 / 左键尚无正式贴图。
 
 ## 后续
 
+- 提示占位符换正式贴图：手柄 DPad / 摇杆、鼠标滚轮 / 左键（目前是 `InputHintPlaceholder`）
+- 关卡 HUD 的 `HintTable` 只填了手柄提示（`Keyboard` / `Mouse` 是空列表，有待补）
 - 手柄 Undo 映射（候选：`Back` / `左肩键`）
 - `CursorFeel.Default` / `AxisEdge` 阈值真机调优（0.5 / 0.35、延迟 0.35s、间隔 0.09s 是当前基线）
 - 不改会话的 UI（作弊码面板等）打开时的手柄闸门
 - `IGridCursor.SetCursorPolicy` 仍可绕过 `IHumbleGrid` 直接调用，可考虑从接口摘掉
-- `RepeatHold.Idle` 可做成单例（锁定期每帧一次小分配）
 - `menu_back` action（等出现"返回上一级"的页面再加）
 - "输入步进"原语统一（`CursorFeel` 与 `AxisEdge` 的差异 → 等第三个使用者出现再看）

@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://00vykknj1eoh"]
+
+[ext_resource type="Script" uid="uid://bhev4684me8uc" path="res://Scripts/UI/Common/InputHintView/InputHintView.cs" id="1_wjaip"]
+[ext_resource type="Resource" uid="uid://i0qqjfdlujlo" path="res://Resources/gamepadGlyph/glyphCatalog.tres" id="2_2to0u"]
+
+[node name="InputHintView" type="HBoxContainer" unique_id=397555673]
+mouse_filter = 2
+theme_override_constants/separation = 16
+script = ExtResource("1_wjaip")
+_gamepadGlyphCatalog = ExtResource("2_2to0u")
