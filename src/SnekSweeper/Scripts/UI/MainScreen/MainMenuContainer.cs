@@ -89,17 +89,17 @@ public partial class MainMenuContainer : Control, ISceneScript
     static readonly InputHintTable HintTable = new(
         Gamepad: glyphs =>
         [
-            new InputHint.Glyph(InputHintPlaceholder.Glyph, "Select"),
-            new InputHint.Glyph(glyphs.Glyph(new GamepadFaceButton.South()), "Confirm"),
+            new InputHint(new InputGlyph.Icon(InputHintPlaceholder.Glyph), "Select"),
+            new InputHint(new InputGlyph.Icon(glyphs.Glyph(new GamepadFaceButton.South())), "Confirm"),
         ],
         Keyboard:
         [
-            new InputHint.KeyCap(["↑", "↓"], "Select"),
-            new InputHint.KeyCap(["Enter"], "Confirm"),
+            new InputHint(new InputGlyph.KeyCaps(["↑", "↓"]), "Select"),
+            new InputHint(new InputGlyph.KeyCaps(["Enter"]), "Confirm"),
         ],
         Mouse:
         [
-            new InputHint.Glyph(InputHintPlaceholder.Glyph, "Select"),
-            new InputHint.Glyph(InputHintPlaceholder.Glyph, "Confirm"),
+            new InputHint(new InputGlyph.Icon(InputHintPlaceholder.Glyph), "Select"),
+            new InputHint(new InputGlyph.Icon(InputHintPlaceholder.Glyph), "Confirm"),
         ]);
 }

@@ -80,9 +80,9 @@ public partial class HUD : CanvasLayer, ISceneScript
     static readonly InputHintTable HintTable = new(
         Gamepad: glyphs =>
         [
-            new InputHint.Glyph(glyphs.Glyph(new GamepadFaceButton.West()), "Reveal"),
-            new InputHint.Glyph(glyphs.Glyph(new GamepadFaceButton.East()), "Flag"),
-            new InputHint.Glyph(glyphs.Glyph(new GamepadFaceButton.North()), "Chord"),
+            new InputHint(new InputGlyph.Icon(glyphs.Glyph(new GamepadFaceButton.West())), "Reveal"),
+            new InputHint(new InputGlyph.Icon(glyphs.Glyph(new GamepadFaceButton.East())), "Flag"),
+            new InputHint(new InputGlyph.Icon(glyphs.Glyph(new GamepadFaceButton.North())), "Chord"),
         ],
         Keyboard: [],
         Mouse: []);

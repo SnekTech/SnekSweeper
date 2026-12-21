@@ -1,20 +1,14 @@
 [gd_scene format=3 uid="uid://bf38j7xvqqj3p"]
 
 [ext_resource type="Script" uid="uid://7hg4ju6rwev6" path="res://Scripts/UI/Common/InputHintView/InputHintSegment.cs" id="1_ijhj4"]
+[ext_resource type="PackedScene" uid="uid://c5pcqqj7lhtpk" path="res://Scripts/UI/Common/InputHintView/InputGlyphView.tscn" id="2_4fvmm"]
 
-[node name="InputHintSegment" type="HBoxContainer"]
+[node name="InputHintSegment" type="HBoxContainer" unique_id=1346983829]
 script = ExtResource("1_ijhj4")
 
-[node name="Glyph" type="TextureRect" parent="."]
+[node name="Glyph" parent="." unique_id=722492874 instance=ExtResource("2_4fvmm")]
 layout_mode = 2
-size_flags_vertical = 4
-stretch_mode = 2
 
-[node name="KeyCaps" type="HBoxContainer" parent="."]
-layout_mode = 2
-size_flags_vertical = 4
-theme_override_constants/separation = 2
-
-[node name="Label" type="Label" parent="."]
+[node name="Label" type="Label" parent="." unique_id=1541485922]
 layout_mode = 2
 text = "Hint"

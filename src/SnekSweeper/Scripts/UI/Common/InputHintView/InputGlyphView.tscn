@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://c5pcqqj7lhtpk"]
+
+[ext_resource type="Script" uid="uid://by72sv45idoer" path="res://Scripts/UI/Common/InputHintView/InputGlyphView.cs" id="1_sst8t"]
+[ext_resource type="Texture2D" uid="uid://7f1qshr0ahku" path="res://Art/atlas_textures/xbox_controller/xbox_button_A.tres" id="2_hadvb"]
+
+[node name="InputGlyphView" type="HBoxContainer" unique_id=722492874]
+script = ExtResource("1_sst8t")
+
+[node name="Icon" type="TextureRect" parent="." unique_id=1587432928]
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("2_hadvb")
+stretch_mode = 2
+
+[node name="KeyCaps" type="HBoxContainer" parent="." unique_id=133365460]
+layout_mode = 2
