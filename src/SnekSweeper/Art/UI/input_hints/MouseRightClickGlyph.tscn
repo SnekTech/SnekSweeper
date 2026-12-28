@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://jxwvhomypnvk"]
+
+[ext_resource type="SpriteFrames" uid="uid://byba503h517er" path="res://Art/UI/mouse_animations.aseprite" id="1_anq28"]
+
+[node name="MouseRightClickGlyph" type="AnimatedSprite2D" unique_id=4609813]
+sprite_frames = ExtResource("1_anq28")
+animation = &"right_click"
+autoplay = "right_click"
+centered = false

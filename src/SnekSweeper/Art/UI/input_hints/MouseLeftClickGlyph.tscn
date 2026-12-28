@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://cdcj7htunp4ev"]
+
+[ext_resource type="SpriteFrames" uid="uid://byba503h517er" path="res://Art/UI/mouse_animations.aseprite" id="1_eed17"]
+
+[node name="MouseLeftClickGlyph" type="AnimatedSprite2D" unique_id=4609813]
+sprite_frames = ExtResource("1_eed17")
+animation = &"left_click"
+autoplay = "left_click"
+centered = false

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="AnimatedGlyphSet" format=3 uid="uid://bkeh5glwpbll4"]
+
+[ext_resource type="Script" uid="uid://cypgtdx6y463k" path="res://Scripts/CustomResources/AnimatedGlyphSet.cs" id="1_q05s4"]
+[ext_resource type="PackedScene" uid="uid://cdcj7htunp4ev" path="res://Art/UI/input_hints/MouseLeftClickGlyph.tscn" id="1_s647k"]
+[ext_resource type="PackedScene" uid="uid://jxwvhomypnvk" path="res://Art/UI/input_hints/MouseRightClickGlyph.tscn" id="2_03ne5"]
+[ext_resource type="PackedScene" uid="uid://wiq7xar6m5ih" path="res://Art/UI/input_hints/MouseWheelGlyph.tscn" id="3_gc261"]
+
+[resource]
+script = ExtResource("1_q05s4")
+MouseWheel = ExtResource("3_gc261")
+MouseLeftClick = ExtResource("1_s647k")
+MouseRightClick = ExtResource("2_03ne5")
+metadata/_custom_type_script = "uid://cypgtdx6y463k"

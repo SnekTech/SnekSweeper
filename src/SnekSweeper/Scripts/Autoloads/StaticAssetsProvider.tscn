@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://buaibb0lnq3ja"]
+
+[ext_resource type="Script" uid="uid://k54jdh80eotu" path="res://Scripts/Autoloads/StaticAssetsProvider.cs" id="1_d7ks5"]
+[ext_resource type="Resource" uid="uid://bkeh5glwpbll4" path="res://Art/UI/input_hints/mouse_glyphs.tres" id="2_57l02"]
+
+[node name="StaticAssetsProvider" type="Node" unique_id=2052882395]
+script = ExtResource("1_d7ks5")
+MouseAnimatedGlyphs = ExtResource("2_57l02")

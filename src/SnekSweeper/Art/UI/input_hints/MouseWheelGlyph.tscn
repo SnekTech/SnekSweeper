@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://wiq7xar6m5ih"]
+
+[ext_resource type="SpriteFrames" uid="uid://byba503h517er" path="res://Art/UI/mouse_animations.aseprite" id="1_jydmo"]
+
+[node name="MouseWheelGlyph" type="AnimatedSprite2D" unique_id=2121069625]
+sprite_frames = ExtResource("1_jydmo")
+animation = &"wheel"
+autoplay = "wheel"
+centered = false

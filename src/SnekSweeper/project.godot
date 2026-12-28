@@ -23,6 +23,7 @@ SaveData="*res://Scripts/Autoloads/SaveData.cs"
 MessageBox="*res://Scripts/Autoloads/MessageBox.tscn"
 QuitHandler="*uid://cxvipmchokb61"
 DeviceDetectorDriver="*uid://cnu5u2faj5anb"
+StaticAssetsProvider="*uid://buaibb0lnq3ja"
 
 [display]
 
