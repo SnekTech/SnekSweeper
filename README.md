@@ -6,6 +6,8 @@ A minesweeper game with modern game features & nice pixel art assets.
 
 - [x] grid input gamepad support
 - [ ] main menu input hint
+  - [x] hint icon animation
+  - [ ] navigation icon for gamepads
 - [ ] grid undo for gamepad
 - [ ] gamepad support for all GUI
   - [ ] settings
@@ -13,6 +15,7 @@ A minesweeper game with modern game features & nice pixel art assets.
   - [ ] cheat code
   - [ ] tutorial
 - [ ] refactor grid-related interfaces
+- [ ] manage the *.aseprite files location from /AssetsRaw folder
 
 ## Done
 

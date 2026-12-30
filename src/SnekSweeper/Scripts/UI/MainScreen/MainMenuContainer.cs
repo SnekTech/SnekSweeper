@@ -2,6 +2,7 @@
 using Chickensoft.Introspection;
 using GodotGadgets.InputProcessing;
 using SnekGameDevKit.ScrollMenu;
+using SnekSweeper.Autoloads;
 using SnekSweeper.GameStateManagement;
 using SnekSweeper.UI.Common.InputHintView;
 using SnekSweeper.Widgets;
@@ -37,7 +38,8 @@ public partial class MainMenuContainer : Control, ISceneScript
         TrySetupContinueButton();
 
         _.ScrollMenuView.Init(bindings);
-        InputHintView.Init(HintTable);
+
+        InputHintView.Init(BuildHintTable());
         return;
 
         void TrySetupContinueButton()
@@ -86,20 +88,24 @@ public partial class MainMenuContainer : Control, ISceneScript
     static MenuItemBinding CreateButtonWithBinding(string buttonText, Action onConfirm) =>
         new(new MenuItemButton { Text = buttonText }, onConfirm);
 
-    static readonly InputHintTable HintTable = new(
-        Gamepad: glyphs =>
-        [
-            new InputHint(new InputGlyph.Icon(InputHintPlaceholder.Glyph), "Select"),
-            new InputHint(new InputGlyph.Icon(glyphs.Glyph(new GamepadFaceButton.South())), "Confirm"),
-        ],
-        Keyboard:
-        [
-            new InputHint(new InputGlyph.KeyCaps(["↑", "↓"]), "Select"),
-            new InputHint(new InputGlyph.KeyCaps(["Enter"]), "Confirm"),
-        ],
-        Mouse:
-        [
-            new InputHint(new InputGlyph.Icon(InputHintPlaceholder.Glyph), "Select"),
-            new InputHint(new InputGlyph.Icon(InputHintPlaceholder.Glyph), "Confirm"),
-        ]);
+    static InputHintTable BuildHintTable() =>
+        new(
+            Gamepad: glyphs =>
+            [
+                new InputHint(new InputGlyph.Icon(InputHintPlaceholder.Glyph), "Select"),
+                new InputHint(new InputGlyph.Icon(glyphs.Glyph(new GamepadFaceButton.South())), "Confirm"),
+            ],
+            Keyboard:
+            [
+                new InputHint(new InputGlyph.KeyCaps(["↑", "↓"]), "Select"),
+                new InputHint(new InputGlyph.KeyCaps(["Enter"]), "Confirm"),
+            ],
+            Mouse:
+            [
+                new InputHint(new InputGlyph.AnimatedIcon(Autoload.StaticAssetsProvider.MouseAnimatedGlyphs.MouseWheel),
+                    "Select"),
+                new InputHint(
+                    new InputGlyph.AnimatedIcon(Autoload.StaticAssetsProvider.MouseAnimatedGlyphs.MouseLeftClick),
+                    "Confirm"),
+            ]);
 }

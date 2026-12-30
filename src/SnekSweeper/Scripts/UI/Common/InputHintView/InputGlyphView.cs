@@ -7,13 +7,24 @@ namespace SnekSweeper.UI.Common.InputHintView;
 [SceneTree]
 public partial class InputGlyphView : HBoxContainer
 {
+    AnimatedSprite2D? _animatedGlyph;
+
     public void Show(InputGlyph glyph)
     {
+        ClearAnimatedGlyph();
+        HideIcon();
+        HideKeyCaps();
+
         switch (glyph)
         {
             case InputGlyph.Icon icon:
                 ShowIcon(icon.Texture);
                 break;
+
+            case InputGlyph.AnimatedIcon animatedIcon:
+                ShowAnimatedGlyph(animatedIcon.Scene);
+                break;
+
             case InputGlyph.KeyCaps keyCaps:
                 ShowKeyCaps(keyCaps.Keys);
                 break;
@@ -22,25 +33,53 @@ public partial class InputGlyphView : HBoxContainer
 
     void ShowIcon(Texture2D texture)
     {
-        _.Icon.Texture = texture;
-        _.Icon.Show();
+        Icon.Texture = texture;
+        Icon.Show();
+    }
 
-        _.KeyCaps.ClearChildren();
-        _.KeyCaps.Hide();
+    void ShowAnimatedGlyph(PackedScene scene)
+    {
+        var instance = scene.Instantiate();
+        if (instance is not AnimatedSprite2D animatedGlyph)
+        {
+            GD.PushError($"the root node of {scene.ResourcePath} must be of type {nameof(AnimatedSprite2D)}");
+            instance.QueueFree();
+            return;
+        }
+
+        IconSlot.AddChild(animatedGlyph);
+        _animatedGlyph = animatedGlyph;
     }
 
     void ShowKeyCaps(IReadOnlyList<string> keys)
     {
-        _.Icon.Texture = null;
-        _.Icon.Hide();
-
-        _.KeyCaps.ClearChildren();
         foreach (var key in keys)
         {
-            var keyCap = KeyCap.InstantiateOnParent(_.KeyCaps);
+            var keyCap = KeyCap.InstantiateOnParent(KeyCaps);
             keyCap.SetText(key);
         }
 
-        _.KeyCaps.Show();
+        KeyCaps.Show();
+    }
+
+    void HideIcon()
+    {
+        Icon.Texture = null;
+        Icon.Hide();
+    }
+
+    void ClearAnimatedGlyph()
+    {
+        if (_animatedGlyph is null) return;
+
+        IconSlot.RemoveChild(_animatedGlyph);
+        _animatedGlyph.QueueFree();
+        _animatedGlyph = null;
+    }
+
+    void HideKeyCaps()
+    {
+        KeyCaps.ClearChildren();
+        KeyCaps.Hide();
     }
 }
